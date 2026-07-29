@@ -4,6 +4,14 @@ A price-check overlay for **Path of Exile 2**. One hotkey on a hovered item → 
 
 > ⚠️ **Early development.** The overlay, hotkey → clipboard loop, item parser, and stat matcher work; live trade search and pricing are in progress. Not ready for general use yet.
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Tradewind filter panel showing a parsed rare amulet with its modifiers" width="516">
+</p>
+
+<p align="center">
+  <sub>Filter panel after parsing a hovered item — mod tiers and roll ranges pre-filled from the item itself. Live pricing in progress.</sub>
+</p>
+
 ## Install
 
 Windows only. Grab the latest `tradewind-*-setup.exe` from the
