@@ -145,7 +145,8 @@ const joinMisses = []
 for (const card of cards) {
   const name = clean(card.match(/height="16" \/>([^<]+)<\/a>/)?.[1] ?? '')
   if (!name) continue
-  const iconUrl = card.match(/<img loading="lazy" src="(https:\/\/cdn\.poe2db\.tw\/[^"]+\.webp)"/)?.[1]
+  // Any attribute order: poe2db added decoding="async" between loading and src.
+  const iconUrl = card.match(/<img [^>]*?src="(https:\/\/cdn\.poe2db\.tw\/[^"]+\.webp)"/)?.[1]
 
   const modLines = [...card.matchAll(/<div class="explicitMod">(.*?)<\/div>/gs)]
     .map((m) => clean(m[1]))

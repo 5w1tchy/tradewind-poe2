@@ -9,7 +9,7 @@ describe('essencesForItem', () => {
     expect(applicable.every((e) => e.tier === 'greater')).toBe(true)
     // Life rolls on boots — and at the boots-specific (not belt/body) range.
     const body = applicable.find((e) => e.name === 'Greater Essence of the Body')
-    expect(body?.modText).toBe('+(85–99) to maximum Life')
+    expect(body?.modText).toBe('+(100–119) to maximum Life')
     // Attack-speed essences target weapons only — never boots.
     expect(applicable.some((e) => e.family === 'Haste')).toBe(false)
   })

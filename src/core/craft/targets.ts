@@ -31,8 +31,11 @@ export const CLASSES_BY_TARGET: Record<string, string[]> = {
   'One Handed Melee Weapon': MELEE_ONE_HAND,
   'Two Handed Melee Weapon': MELEE_TWO_HAND,
   'Caster Weapon': CASTER,
+  'Ranged Weapon': RANGED,
   Mace: ['One Hand Maces', 'Two Hand Maces'],
   Bow: ['Bows'],
+  // Two-handed trap weapons (repoe item class TrapTool, clipboard "Traps").
+  Trap: ['Traps'],
   Crossbow: ['Crossbows'],
   Quarterstaff: ['Quarterstaves'],
   Spear: ['Spears'],

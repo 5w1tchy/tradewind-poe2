@@ -10,7 +10,7 @@
     {
      "gem": "Ruby",
      "affix": "prefix",
-     "text": "(10–20)% increased Armour",
+     "text": "(12–18)% increased Armour",
      "groups": [
       "IncreasedPhysicalDamageReductionRatingPercent"
      ]
@@ -18,7 +18,7 @@
     {
      "gem": "Sapphire",
      "affix": "prefix",
-     "text": "(10–20)% increased maximum Energy Shield",
+     "text": "(12–18)% increased maximum Energy Shield",
      "groups": [
       "EnergyShieldPercent"
      ]
@@ -26,7 +26,7 @@
     {
      "gem": "Emerald",
      "affix": "prefix",
-     "text": "(10–20)% increased Evasion Rating",
+     "text": "(12–18)% increased Evasion Rating",
      "groups": [
       "EvasionRatingPercent"
      ]
@@ -43,7 +43,7 @@
     {
      "gem": "Ruby",
      "affix": "prefix",
-     "text": "(5–15)% increased Fire Damage",
+     "text": "(8–12)% increased Fire Damage",
      "groups": [
       "FireDamagePercentage"
      ]
@@ -51,7 +51,7 @@
     {
      "gem": "Sapphire",
      "affix": "prefix",
-     "text": "(5–15)% increased Cold Damage",
+     "text": "(8–12)% increased Cold Damage",
      "groups": [
       "ColdDamagePercentage"
      ]
@@ -59,7 +59,7 @@
     {
      "gem": "Emerald",
      "affix": "prefix",
-     "text": "(5–15)% increased Lightning Damage",
+     "text": "(8–12)% increased Lightning Damage",
      "groups": [
       "LightningDamagePercentage"
      ]
@@ -76,7 +76,7 @@
     {
      "gem": "Ruby",
      "affix": "prefix",
-     "text": "(5–15)% increased Global Physical Damage",
+     "text": "(8–12)% increased Global Physical Damage",
      "groups": [
       "PhysicalDamagePercent"
      ]
@@ -84,7 +84,7 @@
     {
      "gem": "Sapphire",
      "affix": "prefix",
-     "text": "(7–13)% increased Chaos Damage",
+     "text": "(8–12)% increased Chaos Damage",
      "groups": [
       "IncreasedChaosDamage"
      ]
@@ -92,7 +92,7 @@
     {
      "gem": "Emerald",
      "affix": "prefix",
-     "text": "(5–15)% increased Elemental Damage",
+     "text": "(8–12)% increased Elemental Damage",
      "groups": [
       "ElementalDamagePercent"
      ]
@@ -109,7 +109,7 @@
     {
      "gem": "Ruby",
      "affix": "prefix",
-     "text": "(5–15)% increased Attack Damage",
+     "text": "(8–12)% increased Attack Damage",
      "groups": [
       "AttackDamage"
      ]
@@ -150,7 +150,7 @@
     {
      "gem": "Sapphire",
      "affix": "prefix",
-     "text": "(5–15)% increased Spell Damage",
+     "text": "(8–12)% increased Spell Damage",
      "groups": [
       "WeaponCasterDamagePrefix"
      ]
@@ -175,7 +175,7 @@
     {
      "gem": "Ruby",
      "affix": "suffix",
-     "text": "(5–10)% increased Life Regeneration rate",
+     "text": "(6–9)% increased Life Regeneration rate",
      "groups": [
       "LifeRegenerationRate"
      ]
@@ -216,17 +216,17 @@
     {
      "gem": "Sapphire",
      "affix": "suffix",
-     "text": "(5–15)% increased Critical Hit Chance for Spells",
+     "text": "(6–9)% increased Skill Effect Duration",
      "groups": [
-      "SpellCriticalStrikeChanceIncrease"
+      "SkillEffectDuration"
      ]
     },
     {
      "gem": "Emerald",
-     "affix": "suffix",
-     "text": "(6–16)% increased Critical Hit Chance for Attacks",
+     "affix": "prefix",
+     "text": "(8–12)% increased Magnitude of Ailments you inflict",
      "groups": [
-      "CriticalStrikeChanceIncrease"
+      "AilmentEffect"
      ]
     }
    ],
@@ -241,23 +241,23 @@
     {
      "gem": "Ruby",
      "affix": "suffix",
-     "text": "(10–20)% increased Warcry Speed",
+     "text": "(12–18)% increased Critical Damage Bonus",
      "groups": [
-      "WarcrySpeed"
+      "CriticalStrikeMultiplier"
      ]
     },
     {
      "gem": "Sapphire",
      "affix": "suffix",
-     "text": "(10–20)% increased Critical Spell Damage Bonus",
+     "text": "(12–18)% increased Critical Damage Bonus",
      "groups": [
-      "FormCritMultiplier"
+      "CriticalStrikeMultiplier"
      ]
     },
     {
      "gem": "Emerald",
      "affix": "suffix",
-     "text": "(10–20)% increased Critical Damage Bonus for Attack Damage",
+     "text": "(12–18)% increased Critical Damage Bonus",
      "groups": [
       "CriticalStrikeMultiplier"
      ]
@@ -516,13 +516,13 @@
     {
      "gem": "Sapphire",
      "affix": "suffix",
-     "text": "Notable Passive Skills in Radius also grant (3–7)% increased Critical Hit Chance for Spells",
+     "text": "Notable Passive Skills in Radius also grant (3–5)% increased Skill Effect Duration",
      "groups": []
     },
     {
      "gem": "Emerald",
-     "affix": "suffix",
-     "text": "Notable Passive Skills in Radius also grant (3–7)% increased Critical Hit Chance for Attacks",
+     "affix": "prefix",
+     "text": "Notable Passive Skills in Radius also grant (4–6)% increased Magnitude of Ailments you inflict",
      "groups": []
     }
    ],
@@ -537,19 +537,19 @@
     {
      "gem": "Ruby",
      "affix": "suffix",
-     "text": "Small Passive Skills in Radius also grant (2–3)% increased Warcry Speed",
+     "text": "Notable Passive Skills in Radius also grant (6–9)% increased Critical Damage Bonus",
      "groups": []
     },
     {
      "gem": "Sapphire",
      "affix": "suffix",
-     "text": "Notable Passive Skills in Radius also grant (5–10)% increased Critical Spell Damage Bonus",
+     "text": "Notable Passive Skills in Radius also grant (6–9)% increased Critical Damage Bonus",
      "groups": []
     },
     {
      "gem": "Emerald",
      "affix": "suffix",
-     "text": "Notable Passive Skills in Radius also grant (5–10)% increased Critical Damage Bonus for Attack Damage",
+     "text": "Notable Passive Skills in Radius also grant (6–9)% increased Critical Damage Bonus",
      "groups": []
     }
    ],
@@ -804,34 +804,26 @@
     {
      "gem": "Ruby",
      "affix": "prefix",
-     "text": "Upgrades Radius to Very Large",
-     "groups": [
-      "JewelRadiusLargerRadius"
-     ]
+     "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
+     "groups": []
     },
     {
      "gem": "Sapphire",
      "affix": "prefix",
-     "text": "Upgrades Radius to Very Large",
-     "groups": [
-      "JewelRadiusLargerRadius"
-     ]
+     "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
+     "groups": []
     },
     {
      "gem": "Emerald",
      "affix": "prefix",
-     "text": "Upgrades Radius to Very Large",
-     "groups": [
-      "JewelRadiusLargerRadius"
-     ]
+     "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
+     "groups": []
     },
     {
      "gem": "Diamond",
      "affix": "prefix",
-     "text": "Upgrades Radius to Very Large",
-     "groups": [
-      "JewelRadiusLargerRadius"
-     ]
+     "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
+     "groups": []
     }
    ],
    "icon": "ancient-potent-liquid-melancholy.webp"
