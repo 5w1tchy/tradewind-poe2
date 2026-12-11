@@ -409,6 +409,32 @@ describe('prepareQuery', () => {
       expect(equip('dps')?.enabled).toBe(false)
     })
 
+    it('magic 1.0 sword: a small fire prefix stays display-only, eDPS below share not armed, crit searchable', () => {
+      const q = prepareFixture('51-one-hand-swords--heated-shortsword-of-menace-307446de.txt')
+
+      const fire = q.stats.find((s) => s.label.includes('Fire Damage'))!
+      expect(fire).toMatchObject({
+        display: true,
+        enabled: false,
+        foldedInto: 'edps',
+        affix: 'prefix',
+        tier: 10
+      })
+      const crit = q.stats.find((s) => s.label.includes('Critical Hit Chance'))!
+      expect(crit).toMatchObject({ enabled: true, statId: 'explicit.stat_587431675' })
+      expect(crit.display).toBeFalsy()
+
+      // eDPS 5 of 19 total (< 30%) stays off; pDPS carries the search.
+      const equip = (key: string) => q.equipment.find((e) => e.key === key)
+      expect(equip('pdps')).toMatchObject({ value: 14, enabled: true })
+      expect(equip('edps')).toMatchObject({ value: 5, enabled: false })
+      expect(equip('dps')?.enabled).toBe(false)
+
+      const body = buildSearchBody(q)
+      expect(body.query.filters?.type_filters?.filters.category).toEqual({ option: 'weapon.onesword' })
+      expect(body.query.stats[0].filters.map((f) => hash(f.id))).toEqual(['stat_587431675'])
+    })
+
     it('caster weapons (no attack DPS) and uniques are untouched', () => {
       const wand = prepareFixture('33-wands--frostbound-dueling-wand-of-legerdemain-b5bd1c2d.txt')
       expect(wand.stats.some((s) => s.foldedInto)).toBe(false)
