@@ -7,7 +7,7 @@
  *   open http://localhost:5173/preview.html
  */
 import type { CurrencyPoint, CurrencyQuote, UncutQuote, UniqueQuote } from '../../core/exchange'
-import type { PreparedQuery } from '../../core/query/types'
+import type { PreparedQuery, PreparedStatFilter } from '../../core/query/types'
 import type { ListingItem, ListingMod, SearchOutcome } from '../../core/trade/types'
 import type { ItemMod } from '../../core/craft/conflict'
 import type { ItemPayload, TradewindApi } from '../../shared/ipc'
@@ -459,6 +459,72 @@ if (exceptional === 'quality') {
       enabled: true
     }
   ]
+}
+
+// ?weapon swaps in a rare phys crossbow (the 07-crossbows fixture's prepared
+// shape) to check the DPS-first weapon view: local damage mods display-only with
+// an "in Phys DPS" note, Phys DPS armed, attack speed/accuracy still searchable.
+if (params.has('weapon')) {
+  const row = (
+    label: string,
+    affix: 'prefix' | 'suffix' | null,
+    tier: number | null,
+    value: number,
+    extra: Partial<PreparedStatFilter> = {}
+  ): PreparedStatFilter => {
+    const min = Math.floor(value * 0.9)
+    return {
+      statId: 'explicit.' + label,
+      label,
+      source: 'explicit',
+      affix,
+      tier,
+      value,
+      tierMin: null,
+      smartMin: min,
+      quickMode: 'smart',
+      min,
+      max: null,
+      enabled: true,
+      ...extra
+    }
+  }
+  const folded = { display: true, enabled: false, foldedInto: 'pdps' as const }
+  const equip = (
+    key: 'pdps' | 'dps' | 'aps' | 'crit',
+    label: string,
+    value: number,
+    enabled = false
+  ) => {
+    // Mirrors prepare.ts: DPS floors to a whole number, aps/crit keep 2 decimals.
+    const prec = key === 'aps' || key === 'crit' ? 100 : 1
+    const min = Math.floor(value * 0.9 * prec) / prec
+    return { key, label, value, smartMin: min, tierMin: null, quickMode: 'smart' as const, min, max: null, enabled }
+  }
+  Object.assign(SAMPLE_QUERY, {
+    itemClass: 'Crossbows',
+    displayName: 'Onslaught Core',
+    type: 'Flexed Crossbow',
+    categoryFilter: { value: 'weapon.crossbow', label: 'Crossbows', enabled: false },
+    baseTypeFilter: { value: 'Flexed Crossbow', enabled: true },
+    equipment: [
+      equip('pdps', 'Phys DPS', 957, true),
+      equip('dps', 'DPS', 957),
+      equip('aps', 'Attacks/sec', 1.82),
+      equip('crit', 'Crit Chance %', 5)
+    ],
+    stats: [
+      row('Adds 42(29-44) to 74(50-75) Physical Damage', 'prefix', 2, 58, { group: 1, ...folded }),
+      row('50(45-54)% increased Physical Damage', 'prefix', 4, 50, { group: 2, ...folded }),
+      row('+117(98-123) to Accuracy Rating', 'prefix', 4, 117, { group: 2, display: true, enabled: false }),
+      row('149(135-154)% increased Physical Damage', 'prefix', 3, 149, { group: 3, ...folded }),
+      row('14(14-16)% increased Attack Speed', 'suffix', 2, 14, { group: 4 }),
+      row('Gain 49(41-53) Life per enemy killed', 'suffix', 3, 49, { group: 5 }),
+      row('+3 to Level of all Attack Skills', 'suffix', null, 3, { group: 6, origin: 'crafted' }),
+      row('+117 to Accuracy Rating', null, null, 117)
+    ],
+    unmatched: []
+  })
 }
 
 const isCurrency = params.get('view') === 'currency'

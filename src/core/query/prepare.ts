@@ -681,6 +681,68 @@ function foldResistancePseudos(
   }
 }
 
+/**
+ * Local weapon damage mods, by trade stat hash (the part after "explicit." /
+ * "rune." / "fractured." …), and the DPS filter that already carries each one's
+ * value. On a weapon the trade site indexes these as the local variant, which
+ * the game has folded into the card's "Physical Damage" / elemental damage lines.
+ * Local flat Chaos has no trade stat at all, so it never reaches a row.
+ */
+const WEAPON_DPS_STATS: ReadonlyMap<string, 'pdps' | 'edps'> = new Map([
+  ['stat_1940865751', 'pdps'], // Adds # to # Physical Damage
+  ['stat_1509134228', 'pdps'], // #% increased Physical Damage
+  ['stat_709508406', 'edps'], // Adds # to # Fire Damage
+  ['stat_1037193709', 'edps'], // Adds # to # Cold Damage
+  ['stat_3336890334', 'edps'] // Adds # to # Lightning Damage
+])
+
+// A DPS component is default-armed when it makes up at least this share of the
+// weapon's total DPS — so a phys weapon with a small elemental rune searches on
+// pDPS alone instead of also demanding the rune's eDPS.
+const DPS_ARM_SHARE = 0.3
+
+/**
+ * Attack weapons are priced on DPS, the way poe.trade-style tools price them:
+ * searching the damage mods themselves over-constrains (a listing with the same
+ * pDPS from a different mix — T1 flat phys with a lower % phys roll — gets
+ * excluded) and the trade site has no tier filter to make "T1 phys" meaningful
+ * anyway. So on a weapon whose card shows attack damage:
+ *  - each local damage mod row becomes display-only (`display` + `foldedInto`):
+ *    still listed with its tier badge, never emitted;
+ *  - the search-only synthetic rows for those stats (a summed "(total)", a
+ *    hybrid half's pseudo single) are dropped — they'd only re-add the filter;
+ *  - pDPS / eDPS are armed instead (each at ≥ DPS_ARM_SHARE of total DPS),
+ *    falling back to total DPS when neither is (e.g. a chaos-damage weapon).
+ * Local attack speed and crit chance stay ordinary searchable mods — buyers
+ * shop those on their own. Caster weapons have no attack DPS and are untouched.
+ */
+function foldWeaponDps(prepared: PreparedQuery, category: string | null): void {
+  if (!category?.startsWith('weapon')) return
+  const dps = prepared.equipment.find((e) => e.key === 'dps')
+  if (!dps) return
+
+  prepared.stats = prepared.stats.filter((s) => {
+    const folded = WEAPON_DPS_STATS.get(s.statId.slice(s.statId.indexOf('.') + 1))
+    if (!folded) return true
+    // No group = synthetic total/single that exists only to be searched.
+    if (s.group === undefined) return false
+    s.display = true
+    s.enabled = false
+    s.foldedInto = folded
+    return true
+  })
+
+  let armed = false
+  for (const key of ['pdps', 'edps'] as const) {
+    const filter = prepared.equipment.find((e) => e.key === key)
+    if (filter && filter.value >= dps.value * DPS_ARM_SHARE) {
+      filter.enabled = true
+      armed = true
+    }
+  }
+  if (!armed) dps.enabled = true
+}
+
 function range(value: number, opts: Partial<PreparedRange> = {}): PreparedRange {
   return { value, min: value, max: null, enabled: false, ...opts }
 }
@@ -941,6 +1003,9 @@ export function prepareQuery(
     const { stats, unmatched } = buildStatRows(item, db, !isUnique, spread, reconBase)
     prepared.stats = stats
     prepared.unmatched = unmatched
+
+    // Rolled attack weapons search on DPS, not on the mods that make it up.
+    if (item.rarity === 'Rare' || item.rarity === 'Magic') foldWeaponDps(prepared, category)
 
     // Open-affix-slot counts (issue #22) only make sense where slots can be
     // empty — a rolled rare or magic item. Uniques have fixed mods, whites none.
