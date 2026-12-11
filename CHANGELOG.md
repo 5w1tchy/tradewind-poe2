@@ -3,6 +3,38 @@
 All notable user-facing changes to Tradewind. Newest first. The top entry of
 each release is reused verbatim as that release's GitHub Release notes.
 
+## v0.3.0
+
+### 🚀 Ready for PoE2 1.0
+- **Currency, unique, and Uncut Support Gem prices work again.** poe2scout moved
+  its price service, which quietly broke every instant price banner and the
+  currency chart view. Tradewind now reads from the new address. (#100)
+- **Patch-day data arrives within the hour.** Tradewind now refreshes the trade
+  site's item and modifier lists hourly instead of every 12 hours, so after a
+  patch new items are recognized on your next start instead of half a day
+  later, and a bad reply from a server can no longer overwrite good data. (#100)
+- **Crafting data refreshed.** Essence, Liquid Emotion, and modifier-tier data is
+  updated to the latest game data. Many essences had changed their guaranteed
+  rolls since June, and essences for **ranged weapons** and **traps** are now
+  listed. (#100)
+
+### 🧩 Hybrid modifiers are shown, not searched
+A modifier that grants two stats at once (e.g. *% increased Physical Damage +
+Accuracy*, or *+1 to Spell Skills + Mana*) now appears as plain greyed text with
+its tier badge, **without a checkbox**. The trade site has no way to search for
+the pairing, so the checkbox was misleading. Each half is still searchable:
+it adds into the matching **(total)** row, or gets its own row if nothing else
+on the item shares it. (#99)
+
+### 🔧 Fixes
+- **Twice-corrupted** items are now recognized as corrupted, so a twice-corrupted
+  gem is priced against other corrupted gems instead of clean ones. (#68)
+- The **Alloys** craft advisor lists **Transcendent Alloy** for **Foci** and
+  **Wands** again, which patch 0.5.3 re-enabled. (#96)
+
+---
+**Full changelog:** https://github.com/5w1tchy/tradewind-poe2/compare/v0.2.0...v0.3.0
+
 ## v0.2.0
 
 ### 🛠️ Search works again after the June league patch
