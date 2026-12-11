@@ -9,7 +9,7 @@ describe('liquidsForItem', () => {
     // Emerald reads the Emerald line off each liquid (Ire → Evasion).
     const ire = applicable.find((l) => l.name === 'Diluted Liquid Ire')
     expect(ire?.mods).toEqual([
-      { affix: 'prefix', text: '(10–20)% increased Evasion Rating', blockedBy: null }
+      { affix: 'prefix', text: '(12–18)% increased Evasion Rating', blockedBy: null }
     ])
     // Ancient (Time-Lost) liquids never apply to a basic jewel.
     expect(applicable.some((l) => l.name.startsWith('Ancient'))).toBe(false)
@@ -28,7 +28,7 @@ describe('liquidsForItem', () => {
     const { applicable } = liquidsForItem('Jewels', 'Emerald', 'Rare')
     const ire = applicable.find((l) => l.name === 'Diluted Liquid Ire')
     expect(ire?.mods).toEqual([
-      { affix: 'prefix', text: '(10–20)% increased Evasion Rating', blockedBy: null }
+      { affix: 'prefix', text: '(12–18)% increased Evasion Rating', blockedBy: null }
     ])
   })
 
@@ -37,9 +37,9 @@ describe('liquidsForItem', () => {
     // Ire has no Diamond column, yet applies — it can roll any attribute variant.
     const ire = applicable.find((l) => l.name === 'Diluted Liquid Ire')
     expect(ire?.mods.map((m) => m.text)).toEqual([
-      '(10–20)% increased Armour',
-      '(10–20)% increased maximum Energy Shield',
-      '(10–20)% increased Evasion Rating'
+      '(12–18)% increased Armour',
+      '(12–18)% increased maximum Energy Shield',
+      '(12–18)% increased Evasion Rating'
     ])
   })
 

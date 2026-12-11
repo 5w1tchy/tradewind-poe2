@@ -40,6 +40,27 @@ async function loadMods() {
   return res.json()
 }
 
+// --- Base-item ids: display name -> "CurrencyLesserEssenceLife". poe2db's
+// hover links no longer carry the metadata id (they became opaque hashes in
+// late 2026), so the id — which keys the bundled icon file and encodes the
+// essence tier (CorruptedEssence…) — comes from repoe-fork's base_items dump.
+// Required: without it no card can be keyed.
+async function loadBaseItems() {
+  const local = new globalThis.URL('base_items.min.json', SCRATCH)
+  if (existsSync(local)) return JSON.parse(readFileSync(local, 'utf8'))
+  const res = await fetch(`${REPOE_URL}/base_items.min.json`, {
+    headers: { 'User-Agent': 'tradewind-gen/0.0.1' }
+  })
+  if (!res.ok) throw new Error(`base_items.min.json: HTTP ${res.status}`)
+  return res.json()
+}
+
+const currencyIdByName = new Map()
+for (const [path, base] of Object.entries(await loadBaseItems())) {
+  const m = path.match(/^Metadata\/Items\/Currency\/(Currency[A-Za-z0-9]+)$/)
+  if (m && base?.name && !currencyIdByName.has(base.name)) currencyIdByName.set(base.name, m[1])
+}
+
 // --- Mod-group join -------------------------------------------------------
 // repoe text carries "[Display|key]" link markup; collapse it like
 // gen-mod-pool. We match poe2db's display text to a dump mod by an
@@ -148,11 +169,20 @@ const cards = pane.split('<div class="col">').slice(1)
 const essences = []
 const joinMisses = []
 const joinAmbiguous = []
+const idMisses = []
 for (const card of cards) {
-  const id = card.match(/Currency%2F(Currency[A-Za-z0-9]+)/)?.[1]
   const name = clean(card.match(/height="16" \/>([^<]+)<\/a>/)?.[1] ?? '')
-  if (!id || !name) continue
-  const iconUrl = card.match(/<img loading="lazy" src="(https:\/\/cdn\.poe2db\.tw\/[^"]+\.webp)"/)?.[1]
+  if (!name) continue
+  // Older saved pages embed the id in the hover link; live pages now use an
+  // opaque hash there, so fall back to the repoe-fork name -> id join.
+  const id = card.match(/Currency%2F(Currency[A-Za-z0-9]+)/)?.[1] ?? currencyIdByName.get(name)
+  if (!id) {
+    // Only cards that actually carry mod lines are essences/alloys worth flagging.
+    if (card.includes('class="explicitMod"')) idMisses.push(name)
+    continue
+  }
+  // Any attribute order: poe2db added decoding="async" between loading and src.
+  const iconUrl = card.match(/<img [^>]*?src="(https:\/\/cdn\.poe2db\.tw\/[^"]+\.webp)"/)?.[1]
 
   const modLines = [...card.matchAll(/<div class="explicitMod">(.*?)<\/div>/gs)].map((m) =>
     clean(m[1])
@@ -188,6 +218,12 @@ for (const card of cards) {
 if (essences.length < 50) {
   console.error(`Parsed only ${essences.length} essences — page layout changed?`)
   process.exit(1)
+}
+if (idMisses.length) {
+  console.warn(
+    `${idMisses.length} card(s) skipped, no base-item id for the name ` +
+      `(new since the repoe-fork dump?): ${idMisses.join('; ')}`
+  )
 }
 
 // Surface the distinct target tokens so the item-class mapping in

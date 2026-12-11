@@ -1,4 +1,5 @@
 import { USER_AGENT } from './dataCache'
+import { SCOUT_API_BASE } from './exchangeSnapshot'
 
 const TTL_MS = 30 * 60 * 1000
 
@@ -42,7 +43,7 @@ export class ScoutAnchorProvider {
   }
 
   private async fetch(league: string): Promise<Map<string, number>> {
-    const url = `https://poe2scout.com/api/poe2/Leagues/${encodeURIComponent(league)}/Items`
+    const url = `${SCOUT_API_BASE}/Leagues/${encodeURIComponent(league)}/Items`
     const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } })
     if (!res.ok) throw new Error(`scout HTTP ${res.status}`)
     const entries = (await res.json()) as ScoutEntry[]

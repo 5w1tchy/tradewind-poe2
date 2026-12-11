@@ -8,9 +8,14 @@ import type {
 import { cachedFetchJson, USER_AGENT } from './dataCache'
 
 const REALM = 'poe2'
-const API_BASE = `https://poe2scout.com/api/${REALM}`
-// poe2scout recomputes its snapshot ~every 6h; revalidate this often (an ETag
-// 304 keeps it cheap) so prices don't drift far, but don't refetch every check.
+// poe2scout moved its API off the site's /api path onto its own subdomain
+// (late 2026); the old https://poe2scout.com/api/... now serves the SPA's HTML
+// shell with a 200. Response shapes are unchanged. Shared with scoutAnchor.ts.
+export const SCOUT_API_BASE = `https://api.poe2scout.com/${REALM}`
+const API_BASE = SCOUT_API_BASE
+// poe2scout recomputes its snapshot ~every 6h; revalidate this often (an
+// If-Modified-Since 304 keeps it cheap) so prices don't drift far, but don't
+// refetch every check.
 const SNAPSHOT_FRESH_MS = 30 * 60 * 1000
 // Reparsing the 450KB snapshot on every currency check is wasteful — hold the
 // built index in memory this long before rebuilding it from the disk cache.

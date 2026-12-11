@@ -89,9 +89,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (5–8) to (10–15) Physical Damage",
+     "text": "Adds (5–8) to (9–14) Physical Damage",
      "groups": [
       "PhysicalDamage"
      ],
@@ -119,9 +120,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (6–9) to (10–16) Fire Damage",
+     "text": "Adds (5–9) to (9–15) Fire Damage",
      "groups": [
       "FireDamage"
      ],
@@ -149,9 +151,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (5–8) to (9–14) Cold Damage",
+     "text": "Adds (5–8) to (8–13) Cold Damage",
      "groups": [
       "ColdDamage"
      ],
@@ -179,9 +182,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (1–2) to (19–27) Lightning Damage",
+     "text": "Adds (1–2) to (17–25) Lightning Damage",
      "groups": [
       "LightningDamage"
      ],
@@ -235,25 +239,27 @@
    "mods": [
     {
      "targets": [
-      "Focus",
       "Wand"
      ],
-     "text": "(35–44)% increased Spell Damage",
-     "groups": [
-      "WeaponCasterDamagePrefix",
-      "SpellDamage"
+     "text": "(24–26)% more Spell Damage",
+     "groups": [],
+     "affix": null
+    },
+    {
+     "targets": [
+      "Focus"
      ],
+     "text": "(13–15)% more Spell Damage",
+     "groups": [],
      "affix": null
     },
     {
      "targets": [
       "Staff"
      ],
-     "text": "(69–88)% increased Spell Damage",
-     "groups": [
-      "WeaponCasterDamagePrefix"
-     ],
-     "affix": "prefix"
+     "text": "(38–43)% more Spell Damage",
+     "groups": [],
+     "affix": null
     }
    ],
    "icon": "CurrencyLesserEssenceCaster.webp"
@@ -275,8 +281,7 @@
     },
     {
      "targets": [
-      "Bow",
-      "Crossbow"
+      "Ranged Weapon"
      ],
      "text": "(8–10)% increased Attack Speed",
      "groups": [
@@ -315,7 +320,7 @@
       "Helmet",
       "Shield"
      ],
-     "text": "+(85–99) to maximum Life",
+     "text": "+(100–119) to maximum Life",
      "groups": [
       "IncreasedLife"
      ],
@@ -328,7 +333,7 @@
       "Gloves",
       "Ring"
      ],
-     "text": "+(70–84) to maximum Life",
+     "text": "+(80–99) to maximum Life",
      "groups": [
       "IncreasedLife"
      ],
@@ -405,9 +410,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (14–21) to (25–37) Physical Damage",
+     "text": "Adds (13–20) to (23–34) Physical Damage",
      "groups": [
       "PhysicalDamage"
      ],
@@ -435,9 +441,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (30–37) to (45–56) Fire Damage",
+     "text": "Adds (27–34) to (41–52) Fire Damage",
      "groups": [
       "FireDamage"
      ],
@@ -465,9 +472,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (25–30) to (38–46) Cold Damage",
+     "text": "Adds (23–28) to (35–43) Cold Damage",
      "groups": [
       "ColdDamage"
      ],
@@ -495,9 +503,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (1–4) to (80–88) Lightning Damage",
+     "text": "Adds (1–4) to (73–81) Lightning Damage",
      "groups": [
       "LightningDamage"
      ],
@@ -551,24 +560,27 @@
    "mods": [
     {
      "targets": [
-      "Focus",
       "Wand"
      ],
-     "text": "(55–64)% increased Spell Damage",
-     "groups": [
-      "WeaponCasterDamagePrefix"
+     "text": "(32–36)% more Spell Damage",
+     "groups": [],
+     "affix": null
+    },
+    {
+     "targets": [
+      "Focus"
      ],
-     "affix": "prefix"
+     "text": "(16–17)% more Spell Damage",
+     "groups": [],
+     "affix": null
     },
     {
      "targets": [
       "Staff"
      ],
-     "text": "(109–128)% increased Spell Damage",
-     "groups": [
-      "WeaponCasterDamagePrefix"
-     ],
-     "affix": "prefix"
+     "text": "(51–57)% more Spell Damage",
+     "groups": [],
+     "affix": null
     }
    ],
    "icon": "CurrencyEssenceCaster.webp"
@@ -590,8 +602,7 @@
     },
     {
      "targets": [
-      "Bow",
-      "Crossbow"
+      "Ranged Weapon"
      ],
      "text": "(11–13)% increased Attack Speed",
      "groups": [
@@ -630,7 +641,7 @@
       "Helmet",
       "Shield"
      ],
-     "text": "+(100–119) to maximum Life",
+     "text": "+(120–139) to maximum Life",
      "groups": [
       "IncreasedLife"
      ],
@@ -642,7 +653,7 @@
       "Boots",
       "Gloves"
      ],
-     "text": "+(85–99) to maximum Life",
+     "text": "+(100–119) to maximum Life",
      "groups": [
       "IncreasedLife"
      ],
@@ -719,9 +730,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (23–35) to (39–59) Physical Damage",
+     "text": "Adds (21–32) to (36–54) Physical Damage",
      "groups": [
       "PhysicalDamage"
      ],
@@ -749,9 +761,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (56–70) to (84–107) Fire Damage",
+     "text": "Adds (51–64) to (77–98) Fire Damage",
      "groups": [
       "FireDamage"
      ],
@@ -779,9 +792,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (46–57) to (70–88) Cold Damage",
+     "text": "Adds (42–53) to (64–81) Cold Damage",
      "groups": [
       "ColdDamage"
      ],
@@ -809,9 +823,10 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
-     "text": "Adds (1–8) to (128–162) Lightning Damage",
+     "text": "Adds (1–8) to (117–149) Lightning Damage",
      "groups": [
       "LightningDamage"
      ],
@@ -867,24 +882,27 @@
    "mods": [
     {
      "targets": [
-      "Focus",
       "Wand"
      ],
-     "text": "(75–89)% increased Spell Damage",
-     "groups": [
-      "WeaponCasterDamagePrefix"
+     "text": "(42–46)% more Spell Damage",
+     "groups": [],
+     "affix": null
+    },
+    {
+     "targets": [
+      "Focus"
      ],
-     "affix": "prefix"
+     "text": "(18–19)% more Spell Damage",
+     "groups": [],
+     "affix": null
     },
     {
      "targets": [
       "Staff"
      ],
-     "text": "(149–188)% increased Spell Damage",
-     "groups": [
-      "WeaponCasterDamagePrefix"
-     ],
-     "affix": "prefix"
+     "text": "(67–76)% more Spell Damage",
+     "groups": [],
+     "affix": null
     }
    ],
    "icon": "CurrencyGreaterEssenceCaster.webp"
@@ -906,8 +924,7 @@
     },
     {
      "targets": [
-      "Bow",
-      "Crossbow"
+      "Ranged Weapon"
      ],
      "text": "(14–16)% increased Attack Speed",
      "groups": [
@@ -1007,6 +1024,7 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
      "text": "Gain (25–33)% of Damage as Extra Physical Damage",
@@ -1037,6 +1055,7 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
      "text": "Gain (25–33)% of Damage as Extra Fire Damage",
@@ -1067,6 +1086,7 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
      "text": "Gain (25–33)% of Damage as Extra Cold Damage",
@@ -1097,6 +1117,7 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
      "text": "Gain (25–33)% of Damage as Extra Lightning Damage",
@@ -1145,6 +1166,7 @@
     {
      "targets": [
       "Two Handed Melee Weapon",
+      "Trap",
       "Crossbow"
      ],
      "text": "+3 to Level of all Attack Skills",
@@ -1165,7 +1187,7 @@
      "targets": [
       "Wand"
      ],
-     "text": "+3 to Level of all Spell Skills",
+     "text": "+2 to Level of all Spell Skills",
      "groups": [
       "IncreaseSocketedGemLevel"
      ],
@@ -1175,7 +1197,7 @@
      "targets": [
       "Staff"
      ],
-     "text": "+5 to Level of all Spell Skills",
+     "text": "+3 to Level of all Spell Skills",
      "groups": [
       "IncreaseSocketedGemLevel"
      ],
@@ -1227,7 +1249,7 @@
      "targets": [
       "Martial Weapon"
      ],
-     "text": "+(1.51–2.1)% to Critical Hit Chance",
+     "text": "(17–26)% increased Critical Hit Chance",
      "groups": [
       "CriticalStrikeChanceIncrease"
      ],
@@ -1266,7 +1288,7 @@
      "targets": [
       "Martial Weapon"
      ],
-     "text": "+(2.11–2.7)% to Critical Hit Chance",
+     "text": "(27–36)% increased Critical Hit Chance",
      "groups": [
       "CriticalStrikeChanceIncrease"
      ],
@@ -1305,7 +1327,7 @@
      "targets": [
       "Martial Weapon"
      ],
-     "text": "+(3.11–3.8)% to Critical Hit Chance",
+     "text": "(37–46)% increased Critical Hit Chance",
      "groups": [
       "CriticalStrikeChanceIncrease"
      ],
@@ -1442,7 +1464,7 @@
      "targets": [
       "Quiver"
      ],
-     "text": "(43–50)% increased Damage with Bow Skills",
+     "text": "(36–40)% increased Damage with Bow Skills",
      "groups": [
       "DamageWithWeaponTypeSkill"
      ],
@@ -1533,7 +1555,7 @@
   {
    "id": "CurrencyCorruptedEssenceBreach",
    "name": "Essence of the Breach",
-   "behavior": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+   "behavior": "Removes a random modifier and augments a Rare item with a new guaranteed Fractured Crafted modifier",
    "mods": [
     {
      "targets": [
@@ -1792,7 +1814,7 @@
       "Focus",
       "Wand"
      ],
-     "text": "(13–16)% increased Cast Speed",
+     "text": "(13–15)% increased Cast Speed",
      "groups": [
       "IncreasedCastSpeed"
      ],
@@ -1802,7 +1824,7 @@
      "targets": [
       "Staff"
      ],
-     "text": "(20–25)% increased Cast Speed",
+     "text": "(19–23)% increased Cast Speed",
      "groups": [
       "IncreasedCastSpeed"
      ],
@@ -1821,7 +1843,7 @@
       "Focus",
       "Wand"
      ],
-     "text": "(17–20)% increased Cast Speed",
+     "text": "(16–18)% increased Cast Speed",
      "groups": [
       "IncreasedCastSpeed"
      ],
@@ -1831,9 +1853,10 @@
      "targets": [
       "Staff"
      ],
-     "text": "(26–31)% increased Cast Speed",
+     "text": "(24–28)% increased Cast Speed",
      "groups": [
-      "IncreasedCastSpeed"
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
      ],
      "affix": "suffix"
     }
@@ -1850,7 +1873,7 @@
       "Focus",
       "Wand"
      ],
-     "text": "(25–28)% increased Cast Speed",
+     "text": "(22–24)% increased Cast Speed",
      "groups": [
       "IncreasedCastSpeed"
      ],
@@ -1860,9 +1883,10 @@
      "targets": [
       "Staff"
      ],
-     "text": "(38–43)% increased Cast Speed",
+     "text": "(34–37)% increased Cast Speed",
      "groups": [
-      "IncreasedCastSpeed"
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
      ],
      "affix": "suffix"
     }
@@ -2252,16 +2276,6 @@
     },
     {
      "targets": [
-      "Belt"
-     ],
-     "text": "Flasks gain (0.75–1) charges per Second",
-     "groups": [
-      "FlaskChargeGeneration"
-     ],
-     "affix": "suffix"
-    },
-    {
-     "targets": [
       "Shield",
       "Focus"
      ],
@@ -2411,11 +2425,9 @@
      "targets": [
       "Quiver"
      ],
-     "text": "(25–35)% chance to Chain an additional time",
-     "groups": [
-      "Chain"
-     ],
-     "affix": "suffix"
+     "text": "Projectile Attacks have (25–35)% chance to Chain",
+     "groups": [],
+     "affix": null
     },
     {
      "targets": [
@@ -2489,11 +2501,9 @@
      "targets": [
       "Martial Weapon"
      ],
-     "text": "+(327–427) to Accuracy Rating(5–8)% increased Attack Speed",
-     "groups": [
-      "IncreasedAccuracy"
-     ],
-     "affix": "prefix"
+     "text": "+(327–427) to Accuracy Rating(5–8)% increased Critical Hit Chance",
+     "groups": [],
+     "affix": null
     }
    ],
    "icon": "CurrencyVerisiumAlloy10.webp"
@@ -2568,7 +2578,7 @@
      "targets": [
       "Sceptre"
      ],
-     "text": "+(4–5) maximum stacks of Puppet Master",
+     "text": "+(3–4) maximum stacks of Puppet Master",
      "groups": [
       "MaximumPuppeteerStacks"
      ],
@@ -2578,11 +2588,9 @@
      "targets": [
       "Crossbow"
      ],
-     "text": "+2 to maximum number of Summoned Ballista Totems",
-     "groups": [
-      "AdditionalBallistaTotem"
-     ],
-     "affix": "suffix"
+     "text": "+2 to Ballista Totem Limit",
+     "groups": [],
+     "affix": null
     },
     {
      "targets": [
