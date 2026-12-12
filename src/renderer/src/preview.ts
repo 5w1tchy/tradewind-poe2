@@ -463,7 +463,8 @@ if (exceptional === 'quality') {
 
 // ?weapon swaps in a rare phys crossbow (the 07-crossbows fixture's prepared
 // shape) to check the DPS-first weapon view: local damage mods display-only with
-// an "in Phys DPS" note, Phys DPS armed, attack speed/accuracy still searchable.
+// an "in Phys DPS" note, Phys DPS armed, attack speed/+skills still ticked,
+// minor stats (accuracy, life on kill) searchable but unticked.
 if (params.has('weapon')) {
   const row = (
     label: string,
@@ -519,9 +520,9 @@ if (params.has('weapon')) {
       row('+117(98-123) to Accuracy Rating', 'prefix', 4, 117, { group: 2, display: true, enabled: false }),
       row('149(135-154)% increased Physical Damage', 'prefix', 3, 149, { group: 3, ...folded }),
       row('14(14-16)% increased Attack Speed', 'suffix', 2, 14, { group: 4 }),
-      row('Gain 49(41-53) Life per enemy killed', 'suffix', 3, 49, { group: 5 }),
+      row('Gain 49(41-53) Life per enemy killed', 'suffix', 3, 49, { group: 5, enabled: false }),
       row('+3 to Level of all Attack Skills', 'suffix', null, 3, { group: 6, origin: 'crafted' }),
-      row('+117 to Accuracy Rating', null, null, 117)
+      row('+117 to Accuracy Rating', null, null, 117, { enabled: false })
     ],
     unmatched: []
   })

@@ -357,12 +357,20 @@ describe('prepareQuery', () => {
       expect(incPhys.every((s) => s.display && !s.enabled && s.group !== undefined)).toBe(true)
       expect(incPhys.some((s) => s.summed)).toBe(false)
 
-      // Local attack speed and the hybrid's accuracy half stay ordinary filters.
+      // Price drivers (local attack speed, +skill levels) stay ticked filters.
       const speed = q.stats.find((s) => s.label.includes('increased Attack Speed'))!
       expect(speed).toMatchObject({ enabled: true, statId: 'explicit.stat_210067635' })
       expect(speed.display).toBeFalsy()
+      const skills = q.stats.find((s) => s.label.includes('Level of all Attack Skills'))!
+      expect(skills.enabled).toBe(true)
+      // Minor stats (the hybrid's accuracy half, life on kill) stay searchable
+      // rows but start unticked.
       const accuracy = q.stats.find((s) => s.label.includes('Accuracy') && !s.display)!
-      expect(accuracy.enabled).toBe(true)
+      expect(accuracy.display).toBeFalsy()
+      expect(accuracy.enabled).toBe(false)
+      const onKill = q.stats.find((s) => s.label.includes('Life per enemy killed'))!
+      expect(onKill.display).toBeFalsy()
+      expect(onKill.enabled).toBe(false)
 
       // pDPS carries the value; total DPS, aps and crit stay opt-in.
       const equip = (key: string) => q.equipment.find((e) => e.key === key)
@@ -396,12 +404,18 @@ describe('prepareQuery', () => {
         'Item Level: 80',
         '--------',
         '{ Prefix Modifier "Blasting" (Tier: 1) — Damage, Elemental, Fire, Attack }',
-        'Adds 50(45-60) to 90(80-100) Fire Damage'
+        'Adds 50(45-60) to 90(80-100) Fire Damage',
+        '{ Suffix Modifier "of the Fox" (Tier: 7) — Attribute }',
+        '+10(9-12) to Dexterity'
       ].join('\n')
       const q = prepareQuery(parseItem(spear), db)
 
       const fire = q.stats.find((s) => s.label.includes('Fire Damage'))!
       expect(fire).toMatchObject({ display: true, enabled: false, foldedInto: 'edps' })
+      // An attribute is no weapon price driver: searchable, but unticked.
+      const dex = q.stats.find((s) => s.label.includes('Dexterity'))!
+      expect(dex.display).toBeFalsy()
+      expect(dex.enabled).toBe(false)
       // pDPS 27 of 132 total (< 30%) stays off; eDPS 105 is armed.
       const equip = (key: string) => q.equipment.find((e) => e.key === key)
       expect(equip('pdps')).toMatchObject({ value: 27, enabled: false })

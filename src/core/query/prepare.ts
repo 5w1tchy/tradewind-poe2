@@ -701,6 +701,15 @@ const WEAPON_DPS_STATS: ReadonlyMap<string, 'pdps' | 'edps'> = new Map([
 // pDPS alone instead of also demanding the rune's eDPS.
 const DPS_ARM_SHARE = 0.3
 
+// The non-damage weapon mods that move a weapon's price, matched on the row's
+// text (local and global variants alike). They keep their default tick; every
+// other mod on an attack weapon (attributes, accuracy, leech, life/mana on kill,
+// stun, light radius, reduced requirements) starts unticked but stays
+// searchable — DPS sets the price, and ticking minor stats on top of it mostly
+// hides comparable listings.
+const WEAPON_PRICE_DRIVER =
+  /Attack Speed|Critical Hit Chance|Critical Damage Bonus|to Level of all .*Skills|Elemental Damage with Attacks|additional Arrow|additional bolt/i
+
 /**
  * Attack weapons are priced on DPS, the way poe.trade-style tools price them:
  * searching the damage mods themselves over-constrains (a listing with the same
@@ -713,8 +722,10 @@ const DPS_ARM_SHARE = 0.3
  *    hybrid half's pseudo single) are dropped — they'd only re-add the filter;
  *  - pDPS / eDPS are armed instead (each at ≥ DPS_ARM_SHARE of total DPS),
  *    falling back to total DPS when neither is (e.g. a chaos-damage weapon).
- * Local attack speed and crit chance stay ordinary searchable mods — buyers
- * shop those on their own. Caster weapons have no attack DPS and are untouched.
+ * The remaining mods stay ordinary searchable rows, but only the price drivers
+ * (WEAPON_PRICE_DRIVER: attack speed, crit, +skill levels, extra projectiles…)
+ * keep their default tick — buyers shop those on their own; minor stats start
+ * unticked. Caster weapons have no attack DPS and are untouched.
  */
 function foldWeaponDps(prepared: PreparedQuery, category: string | null): void {
   if (!category?.startsWith('weapon')) return
@@ -731,6 +742,10 @@ function foldWeaponDps(prepared: PreparedQuery, category: string | null): void {
     s.foldedInto = folded
     return true
   })
+
+  for (const s of prepared.stats) {
+    if (s.enabled && !WEAPON_PRICE_DRIVER.test(s.label)) s.enabled = false
+  }
 
   let armed = false
   for (const key of ['pdps', 'edps'] as const) {
