@@ -130,11 +130,16 @@ export interface PreparedStatFilter {
    *  (e.g. "Spell Damage + Mana") and render as a single node. Undefined on
    *  synthetic rows (totals, pseudos). */
   group?: number
-  /** Informational-only row: the trade2 API has no stat id for a hybrid mod's
-   *  pairing, so a grouped hybrid line is rendered without controls (no checkbox,
-   *  no bounds) and is never emitted to the search body. Its halves stay
-   *  searchable as their own pseudo singles/totals instead. */
+  /** Informational-only row, rendered without controls (no checkbox, no bounds)
+   *  and never emitted to the search body. Two cases: a grouped hybrid line (the
+   *  trade2 API has no stat id for the pairing; its halves stay searchable as
+   *  pseudo singles/totals), and a local weapon damage mod folded into DPS (see
+   *  `foldedInto`). */
   display?: boolean
+  /** Set on a local weapon damage mod (flat phys/ele, % increased Physical
+   *  Damage) whose value is already in the card's damage lines: the weapon is
+   *  searched by this DPS filter instead of by the mod. Implies `display`. */
+  foldedInto?: 'pdps' | 'edps'
   /** Mod tier from advanced copy (PoE2: T1 is best). Null for pseudo/rune/enchant rows. */
   tier: number | null
   /** Representative roll — average when the line has several numbers. */

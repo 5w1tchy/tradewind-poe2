@@ -7670,3 +7670,110 @@ exports[`parseItem on every fixture > 50-jewels--behemoth-desire-28c660f9.txt 1`
   "waystoneTier": null,
 }
 `;
+
+exports[`parseItem on every fixture > 51-one-hand-swords--heated-shortsword-of-menace-307446de.txt 1`] = `
+{
+  "baseType": "Heated Shortsword of Menace",
+  "corrupted": false,
+  "enchantMods": [],
+  "enhancements": [],
+  "explicits": [
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "Adds 2(1-2) to 5(3-5) Fire Damage",
+          "template": "Adds # to # Fire Damage",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 2,
+              "min": 1,
+              "value": 2,
+            },
+            {
+              "max": 5,
+              "min": 3,
+              "value": 5,
+            },
+          ],
+        },
+      ],
+      "name": "Heated",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Elemental",
+        "Fire",
+        "Attack",
+      ],
+      "tier": 10,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "15(10-16)% increased Critical Hit Chance",
+          "template": "#% increased Critical Hit Chance",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 16,
+              "min": 10,
+              "value": 15,
+            },
+          ],
+        },
+      ],
+      "name": "of Menace",
+      "qualityIncrease": null,
+      "tags": [
+        "Attack",
+        "Critical",
+      ],
+      "tier": 6,
+    },
+  ],
+  "grantedSkills": [],
+  "implicits": [],
+  "itemClass": "One Hand Swords",
+  "itemLevel": 3,
+  "name": null,
+  "note": null,
+  "properties": [
+    {
+      "name": "Physical Damage",
+      "raw": "Physical Damage: 6-9",
+    },
+    {
+      "name": "Fire Damage",
+      "raw": "Fire Damage: 2-5 (fire)",
+    },
+    {
+      "name": "Critical Hit Chance",
+      "raw": "Critical Hit Chance: 5.75% (augmented)",
+    },
+    {
+      "name": "Attacks per Second",
+      "raw": "Attacks per Second: 1.55",
+    },
+  ],
+  "quality": null,
+  "rarity": "Magic",
+  "requiredLevel": null,
+  "requirements": null,
+  "runeMods": [],
+  "sockets": null,
+  "unidentified": false,
+  "unknownSections": [],
+  "waystoneTier": null,
+}
+`;

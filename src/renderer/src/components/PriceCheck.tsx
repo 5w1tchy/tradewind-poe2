@@ -75,6 +75,9 @@ const QUICK_GLYPH: Record<QuickMode, string> = {
   custom: '•'
 }
 
+// The DPS filter a folded local weapon damage mod is searched through.
+const FOLDED_LABEL: Record<'pdps' | 'edps', string> = { pdps: 'Phys DPS', edps: 'Ele DPS' }
+
 const QUICK_TITLE: Record<QuickMode, string> = {
   roll: 'Match your roll',
   tier: 'Match tier floor',
@@ -767,10 +770,17 @@ export default function PriceCheck({ payload }: { payload: ItemPayload }): React
    *  is searchable on its own below in the pseudo area (a summed total when it has
    *  a standalone twin, otherwise its own single). */
   function renderHybridNode(lines: PreparedStatFilter[]): React.JSX.Element {
+    return renderDisplayNode(lines, '⤷ searchable below as pseudo totals')
+  }
+
+  /** A display-only node: a hybrid mod's lines, or a lone local weapon damage mod
+   *  folded into DPS. No checkbox or bounds; a folded line names the DPS filter
+   *  that searches it in the bounds slot. */
+  function renderDisplayNode(lines: PreparedStatFilter[], hint: string | null): React.JSX.Element {
     const badge = statBadge(lines[0])
     return (
       <div
-        key={'hybrid-' + lines[0].group}
+        key={'display-' + lines[0].group}
         className={`${styles['filter-row']} ${styles['hybrid-node']}`}
       >
         <span className={styles['hybrid-spacer']} aria-hidden="true" />
@@ -782,9 +792,17 @@ export default function PriceCheck({ payload }: { payload: ItemPayload }): React
               <span className={`${styles.stat} ${styles['source-' + line.source] ?? ''}`}>
                 {line.label}
               </span>
+              {line.foldedInto && (
+                <span
+                  className={styles['folded-note']}
+                  title="Weapons are searched by DPS — this mod's value is already in it"
+                >
+                  in {FOLDED_LABEL[line.foldedInto]}
+                </span>
+              )}
             </div>
           ))}
-          <div className={styles['hybrid-hint']}>⤷ searchable below as pseudo totals</div>
+          {hint && <div className={styles['hybrid-hint']}>{hint}</div>}
         </div>
       </div>
     )
@@ -797,7 +815,9 @@ export default function PriceCheck({ payload }: { payload: ItemPayload }): React
       const g = rows[i].group
       let j = i + 1
       if (g !== undefined) while (j < rows.length && rows[j].group === g) j++
-      out.push(j - i > 1 ? renderHybridNode(rows.slice(i, j)) : renderStatRow(rows[i]))
+      if (j - i > 1) out.push(renderHybridNode(rows.slice(i, j)))
+      else if (rows[i].display) out.push(renderDisplayNode([rows[i]], null))
+      else out.push(renderStatRow(rows[i]))
       i = j
     }
     return out

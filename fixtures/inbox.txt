@@ -1436,3 +1436,19 @@ Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to r
 Fractured Item
 --------
 Note: ~b/o 287 divine
+=====
+Item Class: One Hand Swords
+Rarity: Magic
+Heated Shortsword of Menace
+--------
+Physical Damage: 6-9
+Fire Damage: 2-5 (fire)
+Critical Hit Chance: 5.75% (augmented)
+Attacks per Second: 1.55
+--------
+Item Level: 3
+--------
+{ Prefix Modifier "Heated" (Tier: 10) — Damage, Elemental, Fire, Attack }
+Adds 2(1-2) to 5(3-5) Fire Damage
+{ Suffix Modifier "of Menace" (Tier: 6) — Attack, Critical }
+15(10-16)% increased Critical Hit Chance

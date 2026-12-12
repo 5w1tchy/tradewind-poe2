@@ -145,6 +145,16 @@
   color: var(--tw-text-mute);
   opacity: 0.8;
 }
+/* Right-aligned in the bounds slot: which DPS filter searches a folded weapon mod. */
+.folded-note {
+  margin-left: auto;
+  padding-left: 8px;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--tw-text-mute);
+  opacity: 0.8;
+  white-space: nowrap;
+}
 
 .property { color: var(--tw-text-mute); }
 

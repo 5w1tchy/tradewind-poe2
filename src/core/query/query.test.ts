@@ -333,6 +333,146 @@ describe('prepareQuery', () => {
     )
   })
 
+  describe('attack weapons search on DPS, not on local damage mods', () => {
+    const hash = (id: string): string => id.slice(id.indexOf('.') + 1)
+    const FLAT_PHYS = 'stat_1940865751'
+    const INC_PHYS = 'stat_1509134228'
+
+    it('rare phys crossbow: damage mods display-only, pDPS armed, speed/accuracy still searchable', () => {
+      const q = prepareFixture('07-crossbows--onslaught-core-4beea36c.txt')
+
+      // The flat phys prefix keeps its badge but has no controls and never searches.
+      const flat = q.stats.find((s) => hash(s.statId) === FLAT_PHYS)!
+      expect(flat).toMatchObject({
+        display: true,
+        enabled: false,
+        foldedInto: 'pdps',
+        affix: 'prefix',
+        tier: 2
+      })
+      // Every % phys row is a real mod (display-only); the search-only "(total)"
+      // that would re-add the filter is gone.
+      const incPhys = q.stats.filter((s) => hash(s.statId) === INC_PHYS)
+      expect(incPhys.length).toBeGreaterThan(0)
+      expect(incPhys.every((s) => s.display && !s.enabled && s.group !== undefined)).toBe(true)
+      expect(incPhys.some((s) => s.summed)).toBe(false)
+
+      // Price drivers (local attack speed, +skill levels) stay ticked filters.
+      const speed = q.stats.find((s) => s.label.includes('increased Attack Speed'))!
+      expect(speed).toMatchObject({ enabled: true, statId: 'explicit.stat_210067635' })
+      expect(speed.display).toBeFalsy()
+      const skills = q.stats.find((s) => s.label.includes('Level of all Attack Skills'))!
+      expect(skills.enabled).toBe(true)
+      // Minor stats (the hybrid's accuracy half, life on kill) stay searchable
+      // rows but start unticked.
+      const accuracy = q.stats.find((s) => s.label.includes('Accuracy') && !s.display)!
+      expect(accuracy.display).toBeFalsy()
+      expect(accuracy.enabled).toBe(false)
+      const onKill = q.stats.find((s) => s.label.includes('Life per enemy killed'))!
+      expect(onKill.display).toBeFalsy()
+      expect(onKill.enabled).toBe(false)
+
+      // pDPS carries the value; total DPS, aps and crit stay opt-in.
+      const equip = (key: string) => q.equipment.find((e) => e.key === key)
+      expect(equip('pdps')?.enabled).toBe(true)
+      expect(equip('dps')?.enabled).toBe(false)
+      expect(equip('aps')?.enabled).toBe(false)
+      expect(equip('crit')?.enabled).toBe(false)
+
+      const body = buildSearchBody(q)
+      const ids = body.query.stats[0].filters.map((f) => hash(f.id))
+      expect(ids).not.toContain(FLAT_PHYS)
+      expect(ids).not.toContain(INC_PHYS)
+      expect(ids).toContain('stat_210067635')
+      expect(body.query.filters?.equipment_filters?.filters.pdps).toEqual({
+        min: equip('pdps')!.min
+      })
+    })
+
+    it('elemental spear: eDPS armed, a minor pDPS share is not', () => {
+      const spear = [
+        'Item Class: Spears',
+        'Rarity: Rare',
+        'Storm Tongue',
+        'Hunting Spear',
+        '--------',
+        'Physical Damage: 10-20',
+        'Fire Damage: 50-90 (augmented)',
+        'Critical Hit Chance: 5.00%',
+        'Attacks per Second: 1.50',
+        '--------',
+        'Item Level: 80',
+        '--------',
+        '{ Prefix Modifier "Blasting" (Tier: 1) — Damage, Elemental, Fire, Attack }',
+        'Adds 50(45-60) to 90(80-100) Fire Damage',
+        '{ Suffix Modifier "of the Fox" (Tier: 7) — Attribute }',
+        '+10(9-12) to Dexterity'
+      ].join('\n')
+      const q = prepareQuery(parseItem(spear), db)
+
+      const fire = q.stats.find((s) => s.label.includes('Fire Damage'))!
+      expect(fire).toMatchObject({ display: true, enabled: false, foldedInto: 'edps' })
+      // An attribute is no weapon price driver: searchable, but unticked.
+      const dex = q.stats.find((s) => s.label.includes('Dexterity'))!
+      expect(dex.display).toBeFalsy()
+      expect(dex.enabled).toBe(false)
+      // pDPS 27 of 132 total (< 30%) stays off; eDPS 105 is armed.
+      const equip = (key: string) => q.equipment.find((e) => e.key === key)
+      expect(equip('pdps')).toMatchObject({ value: 27, enabled: false })
+      expect(equip('edps')).toMatchObject({ value: 105, enabled: true })
+      expect(equip('dps')?.enabled).toBe(false)
+    })
+
+    it('magic 1.0 sword: a small fire prefix stays display-only, eDPS below share not armed, crit searchable', () => {
+      const q = prepareFixture('51-one-hand-swords--heated-shortsword-of-menace-307446de.txt')
+
+      const fire = q.stats.find((s) => s.label.includes('Fire Damage'))!
+      expect(fire).toMatchObject({
+        display: true,
+        enabled: false,
+        foldedInto: 'edps',
+        affix: 'prefix',
+        tier: 10
+      })
+      const crit = q.stats.find((s) => s.label.includes('Critical Hit Chance'))!
+      expect(crit).toMatchObject({ enabled: true, statId: 'explicit.stat_587431675' })
+      expect(crit.display).toBeFalsy()
+
+      // eDPS 5 of 19 total (< 30%) stays off; pDPS carries the search.
+      const equip = (key: string) => q.equipment.find((e) => e.key === key)
+      expect(equip('pdps')).toMatchObject({ value: 14, enabled: true })
+      expect(equip('edps')).toMatchObject({ value: 5, enabled: false })
+      expect(equip('dps')?.enabled).toBe(false)
+
+      const body = buildSearchBody(q)
+      expect(body.query.filters?.type_filters?.filters.category).toEqual({ option: 'weapon.onesword' })
+      expect(body.query.stats[0].filters.map((f) => hash(f.id))).toEqual(['stat_587431675'])
+    })
+
+    it('caster weapons (no attack DPS) and uniques are untouched', () => {
+      const wand = prepareFixture('33-wands--frostbound-dueling-wand-of-legerdemain-b5bd1c2d.txt')
+      expect(wand.stats.some((s) => s.foldedInto)).toBe(false)
+      expect(wand.equipment.some((e) => e.enabled)).toBe(false)
+
+      const unique = [
+        'Item Class: Crossbows',
+        'Rarity: Unique',
+        'Foo Bar',
+        'Flexed Crossbow',
+        '--------',
+        'Physical Damage: 100-200 (augmented)',
+        'Attacks per Second: 1.60',
+        '--------',
+        'Item Level: 80',
+        '--------',
+        'Adds 20 to 40 Physical Damage'
+      ].join('\n')
+      const q = prepareQuery(parseItem(unique), db)
+      expect(q.stats.some((s) => s.foldedInto || s.display)).toBe(false)
+      expect(q.equipment.some((e) => e.enabled)).toBe(false)
+    })
+  })
+
   it('folds resists into pseudo totals (all-res counts x3), folded rows unchecked', () => {
     const q = prepareFixture('04-rings--rift-grip-7bdd59f9.txt')
 
