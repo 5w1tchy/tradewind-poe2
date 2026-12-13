@@ -1,0 +1,119 @@
+/**
+ * Summarize the hotkey press log (src/main/pressLog.ts) — what happened to
+ * every price-check keypress, and which ones did nothing.
+ *
+ *   node scripts/hotkey-log-summary.mjs [path-to-hotkey.log]
+ *
+ * Default path: %APPDATA%/tradewind/logs/hotkey.log. Exits 1 when the log shows
+ * the "had to press it again" symptom: a keypress that produced no popup,
+ * followed by another press within RETRY_MS.
+ *
+ * Each physical key-down (autorepeat collapsed) is paired with the price check
+ * it started. A key-down with no price check means the hook never handed the
+ * press to the app; one whose price check didn't end in "sent" was dropped at
+ * the named stage.
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const RETRY_MS = 3000
+// A price check starts within a few ms of its key-down; allow event-loop slack.
+const PAIR_WINDOW_MS = 400
+
+const path =
+  process.argv[2] ?? join(process.env.APPDATA ?? '', 'tradewind', 'logs', 'hotkey.log')
+if (!existsSync(path)) {
+  console.error(`No press log at ${path}`)
+  process.exit(2)
+}
+
+const events = readFileSync(path, 'utf8')
+  .split(/\r?\n/)
+  .filter(Boolean)
+  .map((line) => {
+    try {
+      return JSON.parse(line)
+    } catch {
+      return null
+    }
+  })
+  .filter((e) => e && typeof e.t === 'number')
+  .sort((a, b) => a.t - b.t)
+
+// Physical presses: a 'down' edge after an 'up' (or first); later downs while
+// held are autorepeat. The hotkeys-claimed state at that moment rides along.
+const presses = []
+let held = false
+let claimed = false
+for (const e of events) {
+  if (e.ev === 'start') held = false
+  if (e.ev === 'hotkeys') claimed = e.claimed
+  if (e.ev !== 'key') continue
+  if (e.edge === 'up') {
+    held = false
+    const last = presses[presses.length - 1]
+    if (last && last.upAt === undefined) last.upAt = e.t
+  } else if (!held) {
+    held = true
+    presses.push({ at: e.at, t: e.t, claimed })
+  }
+}
+
+// Pair each press with the first price check that started near it.
+const checks = events.filter((e) => e.ev === 'press')
+const used = new Set()
+for (const p of presses) {
+  const c = checks.find(
+    (c) => !used.has(c) && c.t >= p.t - 50 && c.t <= p.t + PAIR_WINDOW_MS
+  )
+  if (c) used.add(c)
+  p.check = c ?? null
+}
+
+const verdict = (p) => {
+  if (p.check) {
+    const c = p.check
+    if (c.outcome === 'sent') return { ok: true, why: `popup (${c.itemClass ?? '?'}, ${c.totalMs}ms)` }
+    if (c.outcome === 'no-copy') {
+      const k = c.copy ?? {}
+      const mods = `ctrl@C=${k.ctrlAtC} alt@C=${k.altAtC} supplied=[${(k.supplied ?? []).join(',')}]`
+      return { ok: false, why: `no item text after ${c.waitedMs}ms (clipboard ${c.clipboard}; ${mods})` }
+    }
+    if (c.outcome === 'busy') return { ok: false, why: `dropped: previous check still running (${c.busyForMs}ms in)` }
+    return { ok: false, why: `dropped: ${c.outcome}` }
+  }
+  return {
+    ok: false,
+    why: p.claimed
+      ? 'hook saw the key but no price check ran'
+      : 'hotkey not armed (app thought the game was not focused)'
+  }
+}
+
+let failed = 0
+let retried = 0
+const causes = new Map()
+presses.forEach((p, i) => {
+  const v = verdict(p)
+  const next = presses[i + 1]
+  const retry = !v.ok && next && next.t - p.t <= RETRY_MS
+  const hold = p.upAt !== undefined ? `${p.upAt - p.t}ms` : '?'
+  const mark = v.ok ? '  ok ' : retry ? 'RETRY' : ' miss'
+  console.log(`${mark}  ${p.at}  held ${hold.padStart(6)}  ${v.why}`)
+  if (!v.ok) {
+    failed++
+    if (retry) retried++
+    const cause = v.why.replace(/\d+ms/g, 'Nms').replace(/\(.*\)/, '').trim()
+    causes.set(cause, (causes.get(cause) ?? 0) + 1)
+  }
+})
+
+// Price checks no key-down accounts for (e.g. the uiohook witness missed one).
+const orphans = checks.filter((c) => !used.has(c))
+
+console.log('')
+console.log(`${presses.length} keypresses, ${presses.length - failed} opened a popup, ${failed} did not (${retried} retried within ${RETRY_MS / 1000}s)`)
+for (const [cause, n] of [...causes].sort((a, b) => b[1] - a[1])) console.log(`  ${n}× ${cause}`)
+if (orphans.length) console.log(`  (${orphans.length} price check(s) with no matching key-down in the log)`)
+
+process.exit(retried > 0 ? 1 : 0)

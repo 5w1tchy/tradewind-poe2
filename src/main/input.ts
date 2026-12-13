@@ -37,12 +37,27 @@ const KEY_STEP_MS = 25
  * lost, leaving the game stuck showing the advanced tooltip. So we supply only
  * the modifiers that aren't already down, and release only those.
  */
-export async function sendCopyAdvanced(): Promise<void> {
+export interface CopyDiag {
+  /** Modifiers we had to synthesize (not physically held when the hotkey fired). */
+  supplied: Array<'ctrl' | 'alt'>
+  /** Modifier state the moment C went down: both must be true for the game to
+   *  see Ctrl+Alt+C. A held Ctrl released mid-sequence shows as ctrlAtC false. */
+  ctrlAtC: boolean
+  altAtC: boolean
+  /** Whole key sequence, ms. */
+  ms: number
+}
+
+export async function sendCopyAdvanced(): Promise<CopyDiag> {
+  const started = Date.now()
   const supply = [VK_CONTROL, VK_MENU].filter((vk) => !isDown(vk))
+  const supplied = supply.map((vk) => (vk === VK_CONTROL ? 'ctrl' : 'alt') as 'ctrl' | 'alt')
   for (const vk of supply) {
     keyDown(vk)
     await sleep(KEY_STEP_MS)
   }
+  const ctrlAtC = isDown(VK_CONTROL)
+  const altAtC = isDown(VK_MENU)
   keyDown(VK_C)
   await sleep(KEY_STEP_MS)
   keyUp(VK_C)
@@ -51,6 +66,7 @@ export async function sendCopyAdvanced(): Promise<void> {
     keyUp(vk)
     await sleep(KEY_STEP_MS)
   }
+  return { supplied, ctrlAtC, altAtC, ms: Date.now() - started }
 }
 
 export interface InputHandlers {
@@ -61,6 +77,13 @@ export interface InputHandlers {
   onMouseMove(): void
   /** Fires on every mouse press; drives click-outside-to-close in the main process. */
   onMouseDown(): void
+  /**
+   * Raw witness of the price-check key, whichever tier owns it: 'down' when the
+   * full combo goes down (autorepeat included), 'up' when its key is released.
+   * uiohook sits ahead of the native hook in the chain, so this sees presses the
+   * native hook swallows without firing — the press log's ground truth.
+   */
+  onPriceCheckKey?(edge: 'down' | 'up'): void
 }
 
 export class InputManager {
@@ -84,7 +107,12 @@ export class InputManager {
       h: ParsedHotkey): boolean =>
       e.ctrlKey === h.ctrl && e.altKey === h.alt && e.shiftKey === h.shift && e.keycode === h.keycode
 
+    uIOhook.on('keyup', (e) => {
+      if (e.keycode === hotkeys.priceCheck.keycode) handlers.onPriceCheckKey?.('up')
+    })
+
     uIOhook.on('keydown', (e) => {
+      if (matches(e, hotkeys.priceCheck)) handlers.onPriceCheckKey?.('down')
       if (this.observed.priceCheck && matches(e, hotkeys.priceCheck)) {
         handlers.onPriceCheck()
       } else if (this.observed.hideout && matches(e, hotkeys.hideout)) {
