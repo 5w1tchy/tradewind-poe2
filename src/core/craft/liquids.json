@@ -805,25 +805,33 @@
      "gem": "Ruby",
      "affix": "prefix",
      "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
-     "groups": []
+     "groups": [
+      "JewelRadiusLargerRadius"
+     ]
     },
     {
      "gem": "Sapphire",
      "affix": "prefix",
      "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
-     "groups": []
+     "groups": [
+      "JewelRadiusLargerRadius"
+     ]
     },
     {
      "gem": "Emerald",
      "affix": "prefix",
      "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
-     "groups": []
+     "groups": [
+      "JewelRadiusLargerRadius"
+     ]
     },
     {
      "gem": "Diamond",
      "affix": "prefix",
      "text": "Upgrades Radius to Large25% reduced Effect of Small Passive Skills in Radius",
-     "groups": []
+     "groups": [
+      "JewelRadiusLargerRadius"
+     ]
     }
    ],
    "icon": "ancient-potent-liquid-melancholy.webp"

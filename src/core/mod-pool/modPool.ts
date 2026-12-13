@@ -107,16 +107,11 @@ function bracketsContain(entry: PoolEntry, values: number[]): boolean {
  * the same group + stat text is essential — a group can lump distinct stats
  * (every per-element "+# to Level of X Spell Skills" shares one group), and
  * spawnsOn drops base-inapplicable tiers — so the ladder is exactly the family
- * the game tiers.
+ * the game tiers. Only ever called with randomly rolled entries — essence-only
+ * ladders get no tier (see reconstructCandidates).
  */
 function tierOf(matched: PoolEntry, ladderEntries: PoolEntry[]): number {
-  // Count within the same kind: essence-only tiers (empty rule) and randomly
-  // rolled tiers are separate ladders, so an essence mod doesn't inflate a
-  // regular stat's tier count and vice versa.
-  const essence = matched.w.length === 0
-  const ladder = ladderEntries.filter(
-    (e) => e.g === matched.g && (e.w.length === 0) === essence
-  )
+  const ladder = ladderEntries.filter((e) => e.g === matched.g)
   ladder.sort((a, b) => a.r - b.r || a.b[0][1] - b.b[0][1])
   return ladder.length - ladder.indexOf(matched)
 }
@@ -174,6 +169,14 @@ export function reconstructCandidates(baseType: string, line: ParsedStatLine): R
   if (!tags) return []
   const onBase = candidatesOnBase(normalizeStatText(line.raw), new Set(tags))
   if (onBase.length === 0) return []
+  // Only essence/applied-only entries (empty rule) matched: with no spawn tags
+  // they can't be narrowed to this base, so every base's family lands in one
+  // merged ladder and its tier number is fiction. PoE2 1.0 made this common —
+  // it retired "% increased Spell Damage" on wands/staves (weight 0, replaced
+  // by "more Spell Damage"), so a legacy staff's 197% would read as "P3" of a
+  // 16-step wand+staff ladder. Return nothing; the caller badges the affix
+  // alone via affixForStat (a blank tier beats a wrong one).
+  if (onBase.every((e) => e.w.length === 0)) return []
   const values = line.values.map((v) => v.value)
   const fits = onBase.filter((e) => bracketsContain(e, values))
 
