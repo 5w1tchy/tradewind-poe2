@@ -1,0 +1,24 @@
+Item Class: Rings
+Rarity: Rare
+Woe Spiral
+Sapphire Ring
+--------
+Requires: Level 48
+--------
+Item Level: 73
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++25(20-30)% to Cold Resistance
+--------
+{ Prefix Modifier "Stout" (Tier: 4) — Life }
++68(60-79) to maximum Life
+{ Prefix Modifier "Honed" (Tier: 6) — Damage, Physical, Attack }
+Adds 5(4-6) to 10(8-11) Physical Damage to Attacks
+{ Prefix Modifier "Sparking" (Tier: 5) — Damage, Elemental, Lightning, Attack }
+Adds 1 to 28(28-32) Lightning damage to Attacks
+{ Suffix Modifier "of the Kaleidoscope" (Tier: 3) — Elemental, Fire, Cold, Lightning, Resistance }
++10(9-11)% to all Elemental Resistances
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) — Elemental, Lightning, Resistance }
++33(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Talent" (Tier: 5) — Caster, Speed }
+11(9-12)% increased Cast Speed

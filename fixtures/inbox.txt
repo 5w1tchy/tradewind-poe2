@@ -1452,3 +1452,96 @@ Item Level: 3
 Adds 2(1-2) to 5(3-5) Fire Damage
 { Suffix Modifier "of Menace" (Tier: 6) — Attack, Critical }
 15(10-16)% increased Critical Hit Chance
+===== 
+Item Class: Daggers
+Rarity: Rare
+Sorrow Hunger
+Parrying Dagger
+--------
+Physical Damage: 42-120 (augmented)
+Lightning Damage: 3-57 (lightning)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.80
+--------
+Requires: Level 54, 43 (augmented) Dex, 30 (augmented) Int
+--------
+Sockets: S 
+--------
+Item Level: 59
+--------
+14% increased Physical Damage (rune)
+--------
+{ Fractured Prefix Modifier "Sparking" (Tier: 6) — Damage, Elemental, Lightning, Attack }
+Adds 3(1-3) to 57(55-60) Lightning Damage
+{ Prefix Modifier "Champion's" (Tier: 4) — Damage, Physical, Attack }
+52(45-54)% increased Physical Damage
++119(98-123) to Accuracy Rating
+{ Prefix Modifier "Gleaming" (Tier: 5) — Damage, Physical, Attack }
+Adds 11(10-15) to 23(18-26) Physical Damage
+{ Suffix Modifier "of Nourishment" (Tier: 1) — Life, Attack }
+Grants 5 Life per Enemy Hit
+{ Suffix Modifier "of Vanquishing" (Tier: 4) — Life }
+Gain 36(29-40) Life per enemy killed
+{ Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+--------
+Fractured Item
+===== 
+Item Class: Daggers
+Rarity: Rare
+Dusk Sever
+Parrying Dagger
+--------
+Physical Damage: 40-125 (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.89 (augmented)
+--------
+Requires: Level 54, 62 Dex, 44 Int
+--------
+Sockets: S 
+--------
+Item Level: 55
+--------
+14% increased Physical Damage (rune)
+--------
+Grants Skill: Parry
+--------
+{ Fractured Prefix Modifier "Unleashed" (Tier: 3) — Damage, Elemental, Fire, Cold, Lightning }
+65(63-72)% increased Elemental Damage with Attacks
+{ Prefix Modifier "Vicious" (Tier: 5) — Damage, Physical, Attack }
+94(85-109)% increased Physical Damage
+{ Prefix Modifier "Burnished" (Tier: 8) — Damage, Physical, Attack }
+Adds 5(4-6) to 11(7-11) Physical Damage
+{ Suffix Modifier "of Vanquishing" (Tier: 4) — Life }
+Gain 38(29-40) Life per enemy killed
+{ Suffix Modifier "of Skill" (Tier: 8) — Attack, Speed }
+5(5-7)% increased Attack Speed
+{ Suffix Modifier "of Infusion" (Tier: 6) — Mana }
+Gain 9(6-9) Mana per enemy killed
+--------
+Fractured Item
+===== 
+Item Class: Rings
+Rarity: Rare
+Woe Spiral
+Sapphire Ring
+--------
+Requires: Level 48
+--------
+Item Level: 73
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++25(20-30)% to Cold Resistance
+--------
+{ Prefix Modifier "Stout" (Tier: 4) — Life }
++68(60-79) to maximum Life
+{ Prefix Modifier "Honed" (Tier: 6) — Damage, Physical, Attack }
+Adds 5(4-6) to 10(8-11) Physical Damage to Attacks
+{ Prefix Modifier "Sparking" (Tier: 5) — Damage, Elemental, Lightning, Attack }
+Adds 1 to 28(28-32) Lightning damage to Attacks
+{ Suffix Modifier "of the Kaleidoscope" (Tier: 3) — Elemental, Fire, Cold, Lightning, Resistance }
++10(9-11)% to all Elemental Resistances
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) — Elemental, Lightning, Resistance }
++33(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Talent" (Tier: 5) — Caster, Speed }
+11(9-12)% increased Cast Speed

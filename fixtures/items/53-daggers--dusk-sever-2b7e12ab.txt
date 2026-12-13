@@ -1,0 +1,33 @@
+Item Class: Daggers
+Rarity: Rare
+Dusk Sever
+Parrying Dagger
+--------
+Physical Damage: 40-125 (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.89 (augmented)
+--------
+Requires: Level 54, 62 Dex, 44 Int
+--------
+Sockets: S 
+--------
+Item Level: 55
+--------
+14% increased Physical Damage (rune)
+--------
+Grants Skill: Parry
+--------
+{ Fractured Prefix Modifier "Unleashed" (Tier: 3) — Damage, Elemental, Fire, Cold, Lightning }
+65(63-72)% increased Elemental Damage with Attacks
+{ Prefix Modifier "Vicious" (Tier: 5) — Damage, Physical, Attack }
+94(85-109)% increased Physical Damage
+{ Prefix Modifier "Burnished" (Tier: 8) — Damage, Physical, Attack }
+Adds 5(4-6) to 11(7-11) Physical Damage
+{ Suffix Modifier "of Vanquishing" (Tier: 4) — Life }
+Gain 38(29-40) Life per enemy killed
+{ Suffix Modifier "of Skill" (Tier: 8) — Attack, Speed }
+5(5-7)% increased Attack Speed
+{ Suffix Modifier "of Infusion" (Tier: 6) — Mana }
+Gain 9(6-9) Mana per enemy killed
+--------
+Fractured Item
