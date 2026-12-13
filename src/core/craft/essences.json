@@ -242,24 +242,30 @@
       "Wand"
      ],
      "text": "(24–26)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     },
     {
      "targets": [
       "Focus"
      ],
      "text": "(13–15)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     },
     {
      "targets": [
       "Staff"
      ],
      "text": "(38–43)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     }
    ],
    "icon": "CurrencyLesserEssenceCaster.webp"
@@ -563,24 +569,30 @@
       "Wand"
      ],
      "text": "(32–36)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     },
     {
      "targets": [
       "Focus"
      ],
      "text": "(16–17)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     },
     {
      "targets": [
       "Staff"
      ],
      "text": "(51–57)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     }
    ],
    "icon": "CurrencyEssenceCaster.webp"
@@ -885,24 +897,30 @@
       "Wand"
      ],
      "text": "(42–46)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     },
     {
      "targets": [
       "Focus"
      ],
      "text": "(18–19)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     },
     {
      "targets": [
       "Staff"
      ],
      "text": "(67–76)% more Spell Damage",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "WeaponCasterDamagePrefix"
+     ],
+     "affix": "prefix"
     }
    ],
    "icon": "CurrencyGreaterEssenceCaster.webp"
@@ -1191,7 +1209,7 @@
      "groups": [
       "IncreaseSocketedGemLevel"
      ],
-     "affix": "suffix"
+     "affix": null
     },
     {
      "targets": [
@@ -1201,7 +1219,7 @@
      "groups": [
       "IncreaseSocketedGemLevel"
      ],
-     "affix": "suffix"
+     "affix": null
     }
    ],
    "icon": "CurrencyPerfectEssenceCaster.webp"
@@ -1855,8 +1873,7 @@
      ],
      "text": "(24–28)% increased Cast Speed",
      "groups": [
-      "IncreasedCastSpeed",
-      "IncreasedAttackSpeed"
+      "IncreasedCastSpeed"
      ],
      "affix": "suffix"
     }
@@ -1885,8 +1902,7 @@
      ],
      "text": "(34–37)% increased Cast Speed",
      "groups": [
-      "IncreasedCastSpeed",
-      "IncreasedAttackSpeed"
+      "IncreasedCastSpeed"
      ],
      "affix": "suffix"
     }
@@ -1907,7 +1923,7 @@
      "groups": [
       "ManaCostEfficiency"
      ],
-     "affix": "suffix"
+     "affix": null
     },
     {
      "targets": [
@@ -2146,7 +2162,7 @@
      "groups": [
       "MinionGainPuppetMasterOnCommand"
      ],
-     "affix": "suffix"
+     "affix": "prefix"
     },
     {
      "targets": [
@@ -2184,7 +2200,7 @@
      "groups": [
       "BaseRunicWard"
      ],
-     "affix": "prefix"
+     "affix": "suffix"
     },
     {
      "targets": [
@@ -2232,7 +2248,7 @@
      "groups": [
       "ManaCostEfficiency"
      ],
-     "affix": "suffix"
+     "affix": null
     },
     {
      "targets": [
@@ -2381,7 +2397,7 @@
      "groups": [
       "MinionDamagingAilments"
      ],
-     "affix": "prefix"
+     "affix": "suffix"
     }
    ],
    "icon": "CurrencyVerisiumAlloy7.webp"
@@ -2419,15 +2435,17 @@
      "groups": [
       "BaseSpirit"
      ],
-     "affix": "prefix"
+     "affix": "suffix"
     },
     {
      "targets": [
       "Quiver"
      ],
      "text": "Projectile Attacks have (25–35)% chance to Chain",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "Chain"
+     ],
+     "affix": "suffix"
     },
     {
      "targets": [
@@ -2502,8 +2520,10 @@
       "Martial Weapon"
      ],
      "text": "+(327–427) to Accuracy Rating(5–8)% increased Critical Hit Chance",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "IncreasedAccuracy"
+     ],
+     "affix": "prefix"
     }
    ],
    "icon": "CurrencyVerisiumAlloy10.webp"
@@ -2589,8 +2609,10 @@
       "Crossbow"
      ],
      "text": "+2 to Ballista Totem Limit",
-     "groups": [],
-     "affix": null
+     "groups": [
+      "AdditionalBallistaTotem"
+     ],
+     "affix": "suffix"
     },
     {
      "targets": [

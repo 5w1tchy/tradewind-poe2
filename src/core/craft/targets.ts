@@ -9,10 +9,22 @@
 /**
  * poe2db target keyword -> clipboard "Item Class:" values (the vocabulary of
  * PreparedQuery.itemClass). Keep in sync with the "Target tokens" output of
- * gen-essences.mjs. Classes not in PoE2 yet (claws, daggers…) are omitted.
+ * gen-essences.mjs. The melee groups follow repoe base tags: a class is melee
+ * when its bases carry one_hand_weapon/two_hand_weapon + weapon without
+ * `ranged` — the 1.0 swords/axes/claws/daggers tag exactly like maces/spears.
+ * Talismans tag the same way but stay on their explicit `Talisman` token until
+ * it's confirmed the game counts them as Two Handed Melee Weapons.
  */
-const MELEE_ONE_HAND = ['One Hand Maces', 'Spears', 'Flails']
-const MELEE_TWO_HAND = ['Two Hand Maces', 'Quarterstaves']
+const MELEE_ONE_HAND = [
+  'One Hand Maces',
+  'Spears',
+  'Flails',
+  'One Hand Swords',
+  'One Hand Axes',
+  'Claws',
+  'Daggers'
+]
+const MELEE_TWO_HAND = ['Two Hand Maces', 'Quarterstaves', 'Two Hand Swords', 'Two Hand Axes']
 const MELEE = [...MELEE_ONE_HAND, ...MELEE_TWO_HAND]
 const RANGED = ['Bows', 'Crossbows']
 const CASTER = ['Wands', 'Staves', 'Sceptres']

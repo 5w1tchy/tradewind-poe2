@@ -137,9 +137,28 @@ function resolveGroups(text) {
     const deliberate = pool.filter((c) => !c.roll)
     if (deliberate.length) pool = deliberate
   }
-  if (groupSet(pool).size === 1) return { groups: pool[0].groups, affix: pool[0].affix }
+  if (groupSet(pool).size === 1) return { groups: pool[0].groups, affix: resolveAffix(text, pool) }
   const union = [...new Set(pool.flatMap((c) => c.groups))]
   return { groups: union, affix: null, ambiguous: true }
+}
+
+// One group can span both affix slots (IncreaseSocketedGemLevel: "+# to Level
+// of all Minion Skills" is a sceptre prefix but a helmet/amulet suffix), so a
+// settled group-set doesn't settle the affix. Narrow by the same two signals —
+// exact bracket, then the non-rollable (essence/alloy-only) candidate — and
+// return null rather than whichever candidate the dump happens to list first.
+function resolveAffix(text, pool) {
+  const affixes = (cands) => new Set(cands.map((c) => c.affix))
+  if (affixes(pool).size > 1) {
+    const mb = brackets(text)
+    const bm = pool.filter((c) => c.br === mb)
+    if (bm.length) pool = bm
+  }
+  if (affixes(pool).size > 1) {
+    const deliberate = pool.filter((c) => !c.roll)
+    if (deliberate.length) pool = deliberate
+  }
+  return affixes(pool).size === 1 ? pool[0].affix : null
 }
 
 let modIndex = null

@@ -45,8 +45,8 @@ describe('chat-link affix/tier reconstruction', () => {
       '+90 to maximum Life',
       '15% increased Cast Speed'
     ])
-    expect(badge(q, 'maximum Life')).toBe('P2')
-    expect(badge(q, 'Cast Speed')).toBe('S4')
+    expect(badge(q, 'maximum Life')).toBe('P3')
+    expect(badge(q, 'Cast Speed')).toBe('S3')
   })
 
   it('leaves a prefix/suffix-ambiguous roll unbadged when slots are open', () => {

@@ -7777,3 +7777,720 @@ exports[`parseItem on every fixture > 51-one-hand-swords--heated-shortsword-of-m
   "waystoneTier": null,
 }
 `;
+
+exports[`parseItem on every fixture > 52-daggers--sorrow-hunger-4ff56905.txt 1`] = `
+{
+  "baseType": "Parrying Dagger",
+  "corrupted": false,
+  "enchantMods": [],
+  "enhancements": [],
+  "explicits": [
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": true,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "Adds 3(1-3) to 57(55-60) Lightning Damage",
+          "template": "Adds # to # Lightning Damage",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 3,
+              "min": 1,
+              "value": 3,
+            },
+            {
+              "max": 60,
+              "min": 55,
+              "value": 57,
+            },
+          ],
+        },
+      ],
+      "name": "Sparking",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Elemental",
+        "Lightning",
+        "Attack",
+      ],
+      "tier": 6,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "52(45-54)% increased Physical Damage",
+          "template": "#% increased Physical Damage",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 54,
+              "min": 45,
+              "value": 52,
+            },
+          ],
+        },
+        {
+          "raw": "+119(98-123) to Accuracy Rating",
+          "template": "+# to Accuracy Rating",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 123,
+              "min": 98,
+              "value": 119,
+            },
+          ],
+        },
+      ],
+      "name": "Champion's",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Physical",
+        "Attack",
+      ],
+      "tier": 4,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "Adds 11(10-15) to 23(18-26) Physical Damage",
+          "template": "Adds # to # Physical Damage",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 15,
+              "min": 10,
+              "value": 11,
+            },
+            {
+              "max": 26,
+              "min": 18,
+              "value": 23,
+            },
+          ],
+        },
+      ],
+      "name": "Gleaming",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Physical",
+        "Attack",
+      ],
+      "tier": 5,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "Grants 5 Life per Enemy Hit",
+          "template": "Grants # Life per Enemy Hit",
+          "unscalable": false,
+          "values": [
+            {
+              "value": 5,
+            },
+          ],
+        },
+      ],
+      "name": "of Nourishment",
+      "qualityIncrease": null,
+      "tags": [
+        "Life",
+        "Attack",
+      ],
+      "tier": 1,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "Gain 36(29-40) Life per enemy killed",
+          "template": "Gain # Life per enemy killed",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 40,
+              "min": 29,
+              "value": 36,
+            },
+          ],
+        },
+      ],
+      "name": "of Vanquishing",
+      "qualityIncrease": null,
+      "tags": [
+        "Life",
+      ],
+      "tier": 4,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "30% reduced Attribute Requirements",
+          "template": "#% reduced Attribute Requirements",
+          "unscalable": false,
+          "values": [
+            {
+              "value": 30,
+            },
+          ],
+        },
+      ],
+      "name": "of the Skilled",
+      "qualityIncrease": null,
+      "tags": [],
+      "tier": 2,
+    },
+  ],
+  "grantedSkills": [],
+  "implicits": [],
+  "itemClass": "Daggers",
+  "itemLevel": 59,
+  "name": "Sorrow Hunger",
+  "note": null,
+  "properties": [
+    {
+      "name": "Physical Damage",
+      "raw": "Physical Damage: 42-120 (augmented)",
+    },
+    {
+      "name": "Lightning Damage",
+      "raw": "Lightning Damage: 3-57 (lightning)",
+    },
+    {
+      "name": "Critical Hit Chance",
+      "raw": "Critical Hit Chance: 15.00%",
+    },
+    {
+      "name": "Attacks per Second",
+      "raw": "Attacks per Second: 1.80",
+    },
+  ],
+  "quality": null,
+  "rarity": "Rare",
+  "requiredLevel": 54,
+  "requirements": "Requires: Level 54, 43 (augmented) Dex, 30 (augmented) Int",
+  "runeMods": [
+    {
+      "raw": "14% increased Physical Damage",
+      "template": "#% increased Physical Damage",
+      "unscalable": false,
+      "values": [
+        {
+          "value": 14,
+        },
+      ],
+    },
+  ],
+  "sockets": 1,
+  "unidentified": false,
+  "unknownSections": [
+    [
+      "Fractured Item",
+    ],
+  ],
+  "waystoneTier": null,
+}
+`;
+
+exports[`parseItem on every fixture > 53-daggers--dusk-sever-2b7e12ab.txt 1`] = `
+{
+  "baseType": "Parrying Dagger",
+  "corrupted": false,
+  "enchantMods": [],
+  "enhancements": [],
+  "explicits": [
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": true,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "65(63-72)% increased Elemental Damage with Attacks",
+          "template": "#% increased Elemental Damage with Attacks",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 72,
+              "min": 63,
+              "value": 65,
+            },
+          ],
+        },
+      ],
+      "name": "Unleashed",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Elemental",
+        "Fire",
+        "Cold",
+        "Lightning",
+      ],
+      "tier": 3,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "94(85-109)% increased Physical Damage",
+          "template": "#% increased Physical Damage",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 109,
+              "min": 85,
+              "value": 94,
+            },
+          ],
+        },
+      ],
+      "name": "Vicious",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Physical",
+        "Attack",
+      ],
+      "tier": 5,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "Adds 5(4-6) to 11(7-11) Physical Damage",
+          "template": "Adds # to # Physical Damage",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 6,
+              "min": 4,
+              "value": 5,
+            },
+            {
+              "max": 11,
+              "min": 7,
+              "value": 11,
+            },
+          ],
+        },
+      ],
+      "name": "Burnished",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Physical",
+        "Attack",
+      ],
+      "tier": 8,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "Gain 38(29-40) Life per enemy killed",
+          "template": "Gain # Life per enemy killed",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 40,
+              "min": 29,
+              "value": 38,
+            },
+          ],
+        },
+      ],
+      "name": "of Vanquishing",
+      "qualityIncrease": null,
+      "tags": [
+        "Life",
+      ],
+      "tier": 4,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "5(5-7)% increased Attack Speed",
+          "template": "#% increased Attack Speed",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 7,
+              "min": 5,
+              "value": 5,
+            },
+          ],
+        },
+      ],
+      "name": "of Skill",
+      "qualityIncrease": null,
+      "tags": [
+        "Attack",
+        "Speed",
+      ],
+      "tier": 8,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "Gain 9(6-9) Mana per enemy killed",
+          "template": "Gain # Mana per enemy killed",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 9,
+              "min": 6,
+              "value": 9,
+            },
+          ],
+        },
+      ],
+      "name": "of Infusion",
+      "qualityIncrease": null,
+      "tags": [
+        "Mana",
+      ],
+      "tier": 6,
+    },
+  ],
+  "grantedSkills": [
+    "Parry",
+  ],
+  "implicits": [],
+  "itemClass": "Daggers",
+  "itemLevel": 55,
+  "name": "Dusk Sever",
+  "note": null,
+  "properties": [
+    {
+      "name": "Physical Damage",
+      "raw": "Physical Damage: 40-125 (augmented)",
+    },
+    {
+      "name": "Critical Hit Chance",
+      "raw": "Critical Hit Chance: 15.00%",
+    },
+    {
+      "name": "Attacks per Second",
+      "raw": "Attacks per Second: 1.89 (augmented)",
+    },
+  ],
+  "quality": null,
+  "rarity": "Rare",
+  "requiredLevel": 54,
+  "requirements": "Requires: Level 54, 62 Dex, 44 Int",
+  "runeMods": [
+    {
+      "raw": "14% increased Physical Damage",
+      "template": "#% increased Physical Damage",
+      "unscalable": false,
+      "values": [
+        {
+          "value": 14,
+        },
+      ],
+    },
+  ],
+  "sockets": 1,
+  "unidentified": false,
+  "unknownSections": [
+    [
+      "Fractured Item",
+    ],
+  ],
+  "waystoneTier": null,
+}
+`;
+
+exports[`parseItem on every fixture > 54-rings--woe-spiral-5b79183b.txt 1`] = `
+{
+  "baseType": "Sapphire Ring",
+  "corrupted": false,
+  "enchantMods": [],
+  "enhancements": [],
+  "explicits": [
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "+68(60-79) to maximum Life",
+          "template": "+# to maximum Life",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 79,
+              "min": 60,
+              "value": 68,
+            },
+          ],
+        },
+      ],
+      "name": "Stout",
+      "qualityIncrease": null,
+      "tags": [
+        "Life",
+      ],
+      "tier": 4,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "Adds 5(4-6) to 10(8-11) Physical Damage to Attacks",
+          "template": "Adds # to # Physical Damage to Attacks",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 6,
+              "min": 4,
+              "value": 5,
+            },
+            {
+              "max": 11,
+              "min": 8,
+              "value": 10,
+            },
+          ],
+        },
+      ],
+      "name": "Honed",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Physical",
+        "Attack",
+      ],
+      "tier": 6,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "prefix",
+      "lines": [
+        {
+          "raw": "Adds 1 to 28(28-32) Lightning damage to Attacks",
+          "template": "Adds # to # Lightning damage to Attacks",
+          "unscalable": false,
+          "values": [
+            {
+              "value": 1,
+            },
+            {
+              "max": 32,
+              "min": 28,
+              "value": 28,
+            },
+          ],
+        },
+      ],
+      "name": "Sparking",
+      "qualityIncrease": null,
+      "tags": [
+        "Damage",
+        "Elemental",
+        "Lightning",
+        "Attack",
+      ],
+      "tier": 5,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "+10(9-11)% to all Elemental Resistances",
+          "template": "+#% to all Elemental Resistances",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 11,
+              "min": 9,
+              "value": 10,
+            },
+          ],
+        },
+      ],
+      "name": "of the Kaleidoscope",
+      "qualityIncrease": null,
+      "tags": [
+        "Elemental",
+        "Fire",
+        "Cold",
+        "Lightning",
+        "Resistance",
+      ],
+      "tier": 3,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "+33(31-35)% to Lightning Resistance",
+          "template": "+#% to Lightning Resistance",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 35,
+              "min": 31,
+              "value": 33,
+            },
+          ],
+        },
+      ],
+      "name": "of the Maelstrom",
+      "qualityIncrease": null,
+      "tags": [
+        "Elemental",
+        "Lightning",
+        "Resistance",
+      ],
+      "tier": 3,
+    },
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "suffix",
+      "lines": [
+        {
+          "raw": "11(9-12)% increased Cast Speed",
+          "template": "#% increased Cast Speed",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 12,
+              "min": 9,
+              "value": 11,
+            },
+          ],
+        },
+      ],
+      "name": "of Talent",
+      "qualityIncrease": null,
+      "tags": [
+        "Caster",
+        "Speed",
+      ],
+      "tier": 5,
+    },
+  ],
+  "grantedSkills": [],
+  "implicits": [
+    {
+      "corrupted": false,
+      "crafted": false,
+      "desecrated": false,
+      "fractured": false,
+      "generation": "implicit",
+      "lines": [
+        {
+          "raw": "+25(20-30)% to Cold Resistance",
+          "template": "+#% to Cold Resistance",
+          "unscalable": false,
+          "values": [
+            {
+              "max": 30,
+              "min": 20,
+              "value": 25,
+            },
+          ],
+        },
+      ],
+      "name": null,
+      "qualityIncrease": null,
+      "tags": [
+        "Elemental",
+        "Cold",
+        "Resistance",
+      ],
+      "tier": null,
+    },
+  ],
+  "itemClass": "Rings",
+  "itemLevel": 73,
+  "name": "Woe Spiral",
+  "note": null,
+  "properties": [],
+  "quality": null,
+  "rarity": "Rare",
+  "requiredLevel": 48,
+  "requirements": "Requires: Level 48",
+  "runeMods": [],
+  "sockets": null,
+  "unidentified": false,
+  "unknownSections": [],
+  "waystoneTier": null,
+}
+`;
