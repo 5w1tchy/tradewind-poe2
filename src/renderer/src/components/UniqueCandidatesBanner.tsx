@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react'
-import { formatAmount, toDenominations, type UniqueQuote } from '../../../core/exchange'
+import {
+  formatAmount,
+  knownPrices,
+  leadPrice,
+  toDenominations,
+  type UniqueQuote
+} from '../../../core/exchange'
 import styles from './UniqueCandidatesBanner.module.css'
 
 const UNIT_LABEL = { exalted: 'ex', divine: 'div', chaos: 'chaos' } as const
@@ -21,18 +27,23 @@ const MAX_STAGGER = 8
 function rowPrice(quote: UniqueQuote, orb: (u: Unit, cls: string) => React.JSX.Element | null) {
   const denom = toDenominations(quote.priceExalted, quote.rates)
   // Lead with the largest denomination that reads as a whole-ish number.
-  const primary: Unit = denom.divine >= 1 ? 'divine' : 'exalted'
-  // The most informative alternate: chaos when leading in ex, else ex.
-  const alt: Unit = primary === 'divine' ? 'exalted' : 'chaos'
+  const lead = leadPrice(denom)
+  const primary: Unit = lead.unit
+  // The most informative alternate: chaos when leading in ex, else ex — left
+  // out when poe2scout has no rate for it (never a "0 chaos").
+  const altUnit: Unit = primary === 'divine' ? 'exalted' : 'chaos'
+  const alt = knownPrices(denom).find((p) => p.unit === altUnit)
   return (
     <span className={styles.price}>
       {orb(primary, styles.orb)}
-      <span className={styles.amount}>{formatAmount(denom[primary])}</span>
+      <span className={styles.amount}>{formatAmount(lead.amount)}</span>
       <span className={styles.unit}>{UNIT_LABEL[primary]}</span>
-      <span className={styles.alt}>
-        {formatAmount(denom[alt])}
-        {UNIT_LABEL[alt]}
-      </span>
+      {alt && (
+        <span className={styles.alt}>
+          {formatAmount(alt.amount)}
+          {UNIT_LABEL[alt.unit]}
+        </span>
+      )}
     </span>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatAmount, toDenominations, type UncutQuote } from '../../../core/exchange'
+import { formatAmount, leadPrice, toDenominations, type UncutQuote } from '../../../core/exchange'
 import styles from './UncutSupportBanner.module.css'
 
 const UNIT_LABEL = { exalted: 'ex', divine: 'div', chaos: 'chaos' } as const
@@ -67,13 +67,13 @@ export default function UncutSupportBanner({
         {quotes.map((q) => {
           const denom = toDenominations(q.priceExalted, q.rates)
           // Lead with divine once it reads as a whole-ish number, else exalted.
-          const unit: Unit = denom.divine >= 1 ? 'divine' : 'exalted'
+          const { unit, amount } = leadPrice(denom)
           return (
             <li key={q.apiId} className={styles.row}>
               <span className={styles.level}>{roman(q.level)}</span>
               <span className={styles.price}>
                 {orb(unit, styles.orb)}
-                <span className={styles.amount}>{formatAmount(denom[unit])}</span>
+                <span className={styles.amount}>{formatAmount(amount)}</span>
                 <span className={styles.unit}>{UNIT_LABEL[unit]}</span>
               </span>
             </li>

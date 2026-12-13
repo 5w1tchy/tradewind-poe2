@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   formatAmount,
   formatTrend,
+  knownPrices,
+  leadPrice,
   liquidityOf,
   priceTrend,
   toDenominations
@@ -27,11 +29,44 @@ describe('toDenominations', () => {
     expect(d.chaos).toBeCloseTo(1153.9, 0)
   })
 
-  it('degrades to 0 rather than Infinity when a rate is missing', () => {
+  it('leaves a unit null (not 0, not Infinity) when its rate is missing', () => {
+    // poe2scout can lack a rate (launch night logged "1 div = ? ex"); a 0 here
+    // used to render as a confident "0 div" on every price.
     const d = toDenominations(100, { divine: 0, chaos: 0 })
-    expect(d.divine).toBe(0)
-    expect(d.chaos).toBe(0)
+    expect(d.divine).toBeNull()
+    expect(d.chaos).toBeNull()
     expect(d.exalted).toBe(100)
+  })
+
+  it('treats a non-finite rate as missing', () => {
+    expect(toDenominations(100, { divine: Number.NaN, chaos: 19.56 }).divine).toBeNull()
+  })
+})
+
+describe('leadPrice', () => {
+  it('leads with divine once the price is at least one divine', () => {
+    const lead = leadPrice(toDenominations(22570, RATES))
+    expect(lead.unit).toBe('divine')
+    expect(lead.amount).toBeCloseTo(112.04, 1)
+    expect(leadPrice(toDenominations(150, RATES))).toEqual({ unit: 'exalted', amount: 150 })
+  })
+
+  it('falls back to exalted when the divine rate is unknown', () => {
+    const d = toDenominations(22570, { divine: 0, chaos: 19.56 })
+    expect(leadPrice(d)).toEqual({ unit: 'exalted', amount: 22570 })
+  })
+})
+
+describe('knownPrices', () => {
+  it('lists every denomination with a rate, minus the skipped one', () => {
+    const units = knownPrices(toDenominations(22570, RATES), 'divine').map((p) => p.unit)
+    expect(units).toEqual(['exalted', 'chaos'])
+  })
+
+  it('leaves out a unit whose rate is missing instead of showing 0', () => {
+    const d = toDenominations(100, { divine: 0, chaos: 19.56 })
+    expect(knownPrices(d, 'exalted').map((p) => p.unit)).toEqual(['chaos'])
+    expect(knownPrices(toDenominations(100, { divine: 0, chaos: 0 }), 'exalted')).toEqual([])
   })
 })
 

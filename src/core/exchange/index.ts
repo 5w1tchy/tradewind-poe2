@@ -1,4 +1,4 @@
-import type { CurrencyPoint, Denominations, ExchangeRates, Liquidity } from './types'
+import type { CurrencyPoint, Denominations, ExchangeRates, Liquidity, PricePart, PriceUnit } from './types'
 
 export type {
   CurrencyPoint,
@@ -6,17 +6,43 @@ export type {
   Denominations,
   ExchangeRates,
   Liquidity,
+  PricePart,
+  PriceUnit,
   UncutQuote,
   UniqueQuote
 } from './types'
 
-/** Express an exalted price in all three denominations (0 when a rate is unset). */
+/**
+ * Express an exalted price in all three denominations. A unit whose rate is
+ * unset (poe2scout can lack one — launch night logged "1 div = ? ex") comes back
+ * null, never 0: callers skip it instead of printing a confident "0 div".
+ */
 export function toDenominations(exalted: number, rates: ExchangeRates): Denominations {
-  return {
-    exalted,
-    divine: rates.divine > 0 ? exalted / rates.divine : 0,
-    chaos: rates.chaos > 0 ? exalted / rates.chaos : 0
-  }
+  const via = (rate: number): number | null =>
+    Number.isFinite(rate) && rate > 0 ? exalted / rate : null
+  return { exalted, divine: via(rates.divine), chaos: via(rates.chaos) }
+}
+
+/**
+ * The denomination to lead a price with: divine once it reads as a whole-ish
+ * number (at least 1 div), else exalted — always exalted without a divine rate.
+ */
+export function leadPrice(d: Denominations): PricePart {
+  return d.divine !== null && d.divine >= 1
+    ? { unit: 'divine', amount: d.divine }
+    : { unit: 'exalted', amount: d.exalted }
+}
+
+/**
+ * Every denomination that has a rate, in ex/div/chaos order, except `skip`
+ * (usually the lead unit). A unit with no rate is left out, so nothing renders
+ * as "0 div".
+ */
+export function knownPrices(d: Denominations, skip?: PriceUnit): PricePart[] {
+  return (['exalted', 'divine', 'chaos'] as const).flatMap((unit) => {
+    const amount = d[unit]
+    return unit !== skip && amount !== null ? [{ unit, amount }] : []
+  })
 }
 
 /**

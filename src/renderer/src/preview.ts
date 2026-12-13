@@ -275,6 +275,14 @@ function iso(minutesAgo: number): string {
   return new Date(Date.now() - minutesAgo * 60_000).toISOString()
 }
 
+// ?norate blanks the divine/chaos rates, as poe2scout does when it has no rate
+// for a currency (launch night: "1 div = ? ex"). Every price view must then
+// skip those units — never show "0 div". Combine with ?view=currency,
+// ?rarity=Unique (&unid) or ?class=Support%20Gems.
+const NO_RATE = new URLSearchParams(location.search).has('norate')
+const rates = (divine: number, chaos: number): { divine: number; chaos: number } =>
+  NO_RATE ? { divine: 0, chaos: 0 } : { divine, chaos }
+
 // Canned currency-exchange item (Rakiata's Flow) for ?view=currency.
 const SAMPLE_CURRENCY: CurrencyQuote = {
   apiId: 'rakiatas-flow',
@@ -282,7 +290,7 @@ const SAMPLE_CURRENCY: CurrencyQuote = {
   category: 'lineagesupportgems',
   iconUrl: null,
   priceExalted: 22570,
-  rates: { divine: 201.44, chaos: 19.56 }
+  rates: rates(201.44, 19.56)
 }
 
 const SAMPLE_HISTORY: CurrencyPoint[] = [
@@ -309,19 +317,19 @@ const SAMPLE_UNIQUE: UniqueQuote = {
   iconUrl:
     'https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kU3dvcmRzL1VuaXF1ZXMvQmx1ZXRvbmd1ZSIsInciOjIsImgiOjMsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3fdac0787b/Bluetongue.png',
   itemId: 1234,
-  rates: { divine: 320, chaos: 19.56 }
+  rates: rates(320, 19.56)
 }
 
 // Canned candidate list for ?rarity=Unique&unid — the uniques that drop on one
 // base (a Fierce Greathelm), the exact spread the #88 ledger must rank: a couple
 // of chase prices down to cheap leveling uniques.
 const SAMPLE_CANDIDATES: UniqueQuote[] = [
-  { name: "Voll's Vision", type: 'Fierce Greathelm', priceExalted: 42100, iconUrl: null, itemId: 9001, rates: { divine: 320, chaos: 19.56 } },
-  { name: 'Crown of the Pale King', type: 'Fierce Greathelm', priceExalted: 8650, iconUrl: null, itemId: 9002, rates: { divine: 320, chaos: 19.56 } },
-  { name: 'Wreath of Phrecia', type: 'Fierce Greathelm', priceExalted: 640, iconUrl: null, itemId: 9003, rates: { divine: 320, chaos: 19.56 } },
-  { name: 'Heatshiver', type: 'Fierce Greathelm', priceExalted: 95, iconUrl: null, itemId: 9004, rates: { divine: 320, chaos: 19.56 } },
-  { name: 'The Pariah', type: 'Fierce Greathelm', priceExalted: 12, iconUrl: null, itemId: 9005, rates: { divine: 320, chaos: 19.56 } },
-  { name: "Geofri's Crest", type: 'Fierce Greathelm', priceExalted: 2, iconUrl: null, itemId: 9006, rates: { divine: 320, chaos: 19.56 } }
+  { name: "Voll's Vision", type: 'Fierce Greathelm', priceExalted: 42100, iconUrl: null, itemId: 9001, rates: rates(320, 19.56) },
+  { name: 'Crown of the Pale King', type: 'Fierce Greathelm', priceExalted: 8650, iconUrl: null, itemId: 9002, rates: rates(320, 19.56) },
+  { name: 'Wreath of Phrecia', type: 'Fierce Greathelm', priceExalted: 640, iconUrl: null, itemId: 9003, rates: rates(320, 19.56) },
+  { name: 'Heatshiver', type: 'Fierce Greathelm', priceExalted: 95, iconUrl: null, itemId: 9004, rates: rates(320, 19.56) },
+  { name: 'The Pariah', type: 'Fierce Greathelm', priceExalted: 12, iconUrl: null, itemId: 9005, rates: rates(320, 19.56) },
+  { name: "Geofri's Crest", type: 'Fierce Greathelm', priceExalted: 2, iconUrl: null, itemId: 9006, rates: rates(320, 19.56) }
 ]
 
 // Canned Uncut Support Gem ladder for ?class=Support%20Gems — real-shaped prices
@@ -332,7 +340,7 @@ const SAMPLE_UNCUT: UncutQuote[] = [1, 2, 3, 4, 5].map((level) => ({
   apiId: `uncut-support-gem-${level}`,
   priceExalted: { 1: 0.97, 2: 1.36, 3: 10.42, 4: 6.72, 5: 1.82 }[level] ?? 1,
   iconUrl: null,
-  rates: { divine: 320, chaos: 19.56 }
+  rates: rates(320, 19.56)
 }))
 
 const CURRENCY_QUERY: PreparedQuery = {

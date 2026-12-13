@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react'
-import { formatAmount, toDenominations, type UniqueQuote } from '../../../core/exchange'
+import {
+  formatAmount,
+  knownPrices,
+  leadPrice,
+  toDenominations,
+  type UniqueQuote
+} from '../../../core/exchange'
 import styles from './UniqueQuoteBanner.module.css'
 
 const UNIT_LABEL = { exalted: 'ex', divine: 'div', chaos: 'chaos' } as const
@@ -57,9 +63,11 @@ export default function UniqueQuoteBanner({
   if (!quote) return null
 
   const denom = toDenominations(quote.priceExalted, quote.rates)
-  // Lead with the largest denomination that reads as a whole-ish number.
-  const primary: Unit = denom.divine >= 1 ? 'divine' : 'exalted'
-  const secondary: Unit[] = (['exalted', 'divine', 'chaos'] as Unit[]).filter((u) => u !== primary)
+  // Lead with the largest denomination that reads as a whole-ish number; a unit
+  // poe2scout has no rate for is skipped rather than shown as "0".
+  const lead = leadPrice(denom)
+  const primary: Unit = lead.unit
+  const secondary = knownPrices(denom, primary)
 
   const orb = (u: Unit, cls: string): React.JSX.Element | null =>
     currencyIcons[u] ? <img src={currencyIcons[u]} alt="" className={cls} /> : null
@@ -89,13 +97,13 @@ export default function UniqueQuoteBanner({
         <div className={styles.prices}>
           <span className={styles.primary}>
             {orb(primary, styles.orbBig)}
-            <span className={styles.amount}>{formatAmount(denom[primary])}</span>
+            <span className={styles.amount}>{formatAmount(lead.amount)}</span>
             <span className={styles.unit}>{UNIT_LABEL[primary]}</span>
           </span>
-          {secondary.map((u) => (
+          {secondary.map(({ unit: u, amount }) => (
             <span key={u} className={styles.alt}>
               {orb(u, styles.orb)}
-              {formatAmount(denom[u])}
+              {formatAmount(amount)}
               <span className={styles.unitSm}>{UNIT_LABEL[u]}</span>
             </span>
           ))}

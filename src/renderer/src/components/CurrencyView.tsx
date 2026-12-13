@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import {
   formatAmount,
   formatTrend,
+  knownPrices,
+  leadPrice,
   liquidityOf,
   priceTrend,
   toDenominations,
@@ -71,9 +73,11 @@ export default function CurrencyView({
   }, [league, seed.apiId])
 
   const denom = toDenominations(quote.priceExalted, quote.rates)
-  // Lead with the largest denomination that reads as a whole-ish number.
-  const primary: Unit = denom.divine >= 1 ? 'divine' : 'exalted'
-  const secondary: Unit[] = (['exalted', 'divine', 'chaos'] as Unit[]).filter((u) => u !== primary)
+  // Lead with the largest denomination that reads as a whole-ish number; a unit
+  // poe2scout has no rate for is skipped rather than shown as "0".
+  const lead = leadPrice(denom)
+  const primary: Unit = lead.unit
+  const secondary = knownPrices(denom, primary)
 
   const trend = priceTrend(history)
   const trendCls = trend > 0 ? styles.up : trend < 0 ? styles.down : styles.flat
@@ -87,7 +91,7 @@ export default function CurrencyView({
       <div className={styles.head}>
         <div className={styles.primary}>
           {currencyIcons[primary] && <img src={currencyIcons[primary]} alt="" className={styles.orbBig} />}
-          <span className={styles.amount}>{formatAmount(denom[primary])}</span>
+          <span className={styles.amount}>{formatAmount(lead.amount)}</span>
           <span className={styles.unit}>{UNIT_LABEL[primary]}</span>
         </div>
         {history.length >= 2 && (
@@ -99,10 +103,10 @@ export default function CurrencyView({
       </div>
 
       <div className={styles.secondary}>
-        {secondary.map((u) => (
+        {secondary.map(({ unit: u, amount }) => (
           <span key={u} className={styles.alt}>
             {currencyIcons[u] && <img src={currencyIcons[u]} alt="" className={styles.orb} />}
-            {formatAmount(denom[u])} {UNIT_LABEL[u]}
+            {formatAmount(amount)} {UNIT_LABEL[u]}
           </span>
         ))}
       </div>
