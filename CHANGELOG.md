@@ -3,6 +3,42 @@
 All notable user-facing changes to Tradewind. Newest first. The top entry of
 each release is reused verbatim as that release's GitHub Release notes.
 
+## v0.3.1
+
+### ⚔️ Weapons are priced on their DPS
+Price-checking a rare or magic attack weapon now searches its **Physical DPS**
+and/or **Elemental DPS** instead of ticking each damage modifier on its own.
+Each is searched when it makes up a real share (30% or more) of the weapon's
+damage; otherwise total DPS is searched. The flat damage and % Physical Damage
+modifiers still show with their tier badges, marked *in Phys DPS* / *in Ele
+DPS*, but they aren't searched separately. A weapon with the same DPS from a
+different mix of rolls now counts as a comparable listing. Attack speed,
+critical hits, +skill levels and extra arrows or bolts stay ticked. Minor stats
+like attributes, accuracy, leech and life on kill start unticked, so they don't
+hide comparable weapons. Caster weapons and uniques are unchanged. (#101)
+
+### 🗡️ Full PoE2 1.0 game data
+- **New 1.0 weapons get tier badges.** Swords, axes, claws, daggers and the new
+  trap bases now show modifier tiers on chat-linked items, like every other
+  base. (#103)
+- **Tier badges follow 1.0.** 1.0 reworked many tier ranges: maximum Life gained
+  a new top tier, and cast speed tiers were compressed. Tier badges now use the
+  1.0 ranges. (#103)
+- **Crafting advice covers the new weapons.** Essences and Runic Alloys for melee
+  weapons now list on swords, axes, claws and daggers. (#103)
+
+### 🔧 Fixes
+- When poe2scout has no divine or chaos rate (as on 1.0 launch night), prices
+  now show in exalts only instead of a bogus **"0 div"**. (#104)
+- Several essence and alloy modifiers showed the wrong prefix/suffix badge, such
+  as Essence of Hysteria's +1 to Level of all Minion Skills on helmets. They're
+  correct now. (#103)
+- Older wands and staves with the retired *% increased Spell Damage* modifier no
+  longer show a made-up tier. (#103)
+
+---
+**Full changelog:** https://github.com/5w1tchy/tradewind-poe2/compare/v0.3.0...v0.3.1
+
 ## v0.3.0
 
 ### 🚀 Ready for PoE2 1.0
