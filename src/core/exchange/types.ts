@@ -88,11 +88,23 @@ export interface UncutQuote {
   rates: ExchangeRates
 }
 
-/** A price expressed in all three display denominations. */
+/**
+ * A price expressed in all three display denominations. Exalted is the base
+ * and always known; divine/chaos are null when the snapshot has no rate for
+ * them, so a renderer must skip that unit rather than show "0".
+ */
 export interface Denominations {
   exalted: number
-  divine: number
-  chaos: number
+  divine: number | null
+  chaos: number | null
+}
+
+export type PriceUnit = keyof Denominations
+
+/** One displayable amount in one unit (see leadPrice / knownPrices). */
+export interface PricePart {
+  unit: PriceUnit
+  amount: number
 }
 
 /** Market depth bucket derived from the history's quantities. */
