@@ -492,6 +492,13 @@ function buildStatRows(
     }
 
     const firstIdx = firstByKey.get(key)
+    // Value-less duplicates (Mageblood rolling Legacy of Jade twice) have
+    // nothing to sum — a "(total 0)" row would be noise. Both stay plain rows;
+    // the builder sends the shared id once.
+    if (firstIdx !== undefined && value === null && stats[firstIdx].value === null) {
+      node(enabled)
+      continue
+    }
     if (firstIdx !== undefined) {
       // Second occurrence: the total takes over the default search; both mods
       // stay clickable but off so they don't double-filter the summed id.

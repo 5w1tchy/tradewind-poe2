@@ -1145,6 +1145,30 @@ describe('buildSearchBody', () => {
     })
   })
 
+  it('Mageblood Legacies are searchable rows; a duplicate Legacy is not summed', () => {
+    const q = prepareFixture('02-belts--mageblood-e7e9e4df.txt')
+    expect(q.unmatched).toEqual([])
+    const legacies = q.stats.filter((s) => s.label.startsWith('Legacy of'))
+    // Quicksilver, Gold, Jade, Jade — one row per mod, value-less, no "(total 0)".
+    expect(legacies.map((s) => s.statId)).toEqual([
+      'explicit.stat_264262054|8',
+      'explicit.stat_264262054|5',
+      'explicit.stat_264262054|7',
+      'explicit.stat_264262054|7'
+    ])
+    expect(legacies.every((s) => s.value === null && !s.summed)).toBe(true)
+    // Uniques keep the pick-your-own-filters default.
+    expect(legacies.every((s) => !s.enabled)).toBe(true)
+
+    for (const s of legacies) s.enabled = true
+    const ids = buildSearchBody(q).query.stats[0].filters.map((f) => f.id)
+    expect(ids.filter((id) => id.startsWith('explicit.stat_264262054|'))).toEqual([
+      'explicit.stat_264262054|8',
+      'explicit.stat_264262054|5',
+      'explicit.stat_264262054|7'
+    ])
+  })
+
   it('unique body searches by name+type with empty stat group', () => {
     const q = prepareFixture('02-belts--mageblood-e7e9e4df.txt')
     const body = buildSearchBody(q)

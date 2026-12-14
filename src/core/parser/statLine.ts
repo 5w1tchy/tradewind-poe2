@@ -36,6 +36,15 @@ export function replaceNumericTokens(
   })
 }
 
+// A "pick one of N" unique mod copies its option range in words, glued to the
+// rolled option: Mageblood's "Legacy of Gold(Amethyst-Topaz)" (the first and
+// last of the 14 Legacies). The trade stat is the bare "Legacy of Gold", so the
+// range is dropped like a numeric one. No digits allowed inside, and none of
+// the trade2 stat texts has this shape, so it can't eat real stat text.
+const WORD_RANGE = /(?<=[^\s(])\([^()\d]+-[^()\d]+\)/g
+
+export const stripWordRange = (text: string): string => text.replace(WORD_RANGE, '')
+
 export function stripUnscalable(text: string): { text: string; unscalable: boolean } {
   if (text.endsWith(UNSCALABLE_SUFFIX)) {
     return { text: text.slice(0, -UNSCALABLE_SUFFIX.length), unscalable: true }
@@ -51,7 +60,7 @@ export function parseStatLine(rawLine: string): ParsedStatLine {
   const { text, unscalable } = stripUnscalable(rawLine)
 
   const values: RollValue[] = []
-  const template = replaceNumericTokens(text, ({ roll }) => {
+  const template = replaceNumericTokens(stripWordRange(text), ({ roll }) => {
     values.push(roll)
     return '#'
   })
