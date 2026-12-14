@@ -601,16 +601,17 @@ function markHybridDisplay(stats: PreparedStatFilter[]): void {
 
 // Weight of one mod line toward summed resistance pseudo stats. The trade
 // site computes "+#% total Elemental Resistance" as fire+cold+lightning,
-// so an all-res mod counts three times.
+// so an all-res mod counts three times. The '+' is optional: a negative roll
+// (Ventor's Gamble "-20%") templates as "#%" and must lower the total.
 const ELE_RES_PATTERNS: Array<[RegExp, number]> = [
-  [/^\+#% to (?:Fire|Cold|Lightning) Resistance$/, 1],
-  [/^\+#% to (?:Fire|Cold|Lightning) and (?:Fire|Cold|Lightning) Resistances$/, 2],
-  [/^\+#% to all Elemental Resistances$/, 3]
+  [/^\+?#% to (?:Fire|Cold|Lightning) Resistance$/, 1],
+  [/^\+?#% to (?:Fire|Cold|Lightning) and (?:Fire|Cold|Lightning) Resistances$/, 2],
+  [/^\+?#% to all Elemental Resistances$/, 3]
 ]
-const CHAOS_RES_PATTERN = /^\+#% to Chaos Resistance$/
+const CHAOS_RES_PATTERN = /^\+?#% to Chaos Resistance$/
 // Hybrid elemental+chaos mods (e.g. "+#% to Fire and Chaos Resistances") apply
 // their value to one element AND to chaos, so they feed both pseudo totals.
-const ELE_CHAOS_RES_PATTERN = /^\+#% to (?:Fire|Cold|Lightning) and Chaos Resistances$/
+const ELE_CHAOS_RES_PATTERN = /^\+?#% to (?:Fire|Cold|Lightning) and Chaos Resistances$/
 
 /**
  * Fold individual resist lines into summed pseudo filters: 35% fire + 25%

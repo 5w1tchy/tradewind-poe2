@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseItem } from './parse'
 import { parseModHeader } from './modHeader'
+import { parseStatLine } from './statLine'
 
 const fixturesDir = join(__dirname, '../../../fixtures/items')
 const fixtures = readdirSync(fixturesDir).filter((f) => f.endsWith('.txt'))
@@ -169,6 +170,14 @@ describe('targeted parsing', () => {
     expect(charm.quality).toBe(9)
     expect(charm.implicits).toHaveLength(1)
     expect(charm.implicits[0].lines[0].unscalable).toBe(true)
+  })
+
+  it('signed roll-range bounds parse, e.g. Ventor\'s Gamble "+10(-40-+40)%"', () => {
+    // A range that crosses zero prints its upper bound with a '+'. It must be
+    // consumed as the range, or the leftover "(#-+#)" breaks stat matching.
+    const line = parseStatLine('+10(-40-+40)% to Fire Resistance')
+    expect(line.template).toBe('+#% to Fire Resistance')
+    expect(line.values).toEqual([{ value: 10, min: -40, max: 40 }])
   })
 
   it('decimal roll values parse correctly', () => {

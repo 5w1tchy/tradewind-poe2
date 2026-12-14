@@ -492,6 +492,28 @@ describe('prepareQuery', () => {
     expect(allRes.enabled).toBe(false)
   })
 
+  it('sums Ventor\'s Gamble resists, whose zero-crossing ranges print as "(-40-+40)"', () => {
+    const ventor = (fire: string): string =>
+      [
+        'Item Class: Rings', 'Rarity: Unique', "Ventor's Gamble", 'Gold Ring', '--------',
+        'Requires: Level 32', '--------', 'Item Level: 70', '--------',
+        '{ Implicit Modifier — Drop }', '10(6-15)% increased Rarity of Items found', '--------',
+        '{ Unique Modifier — Life }', '+53(0-80) to maximum Life',
+        '{ Unique Modifier — Drop }', '23(-25-25)% increased Rarity of Items found',
+        '{ Unique Modifier — Elemental, Fire, Resistance }', `${fire} to Fire Resistance`,
+        '{ Unique Modifier — Elemental, Cold, Resistance }', '+32(-40-+40)% to Cold Resistance',
+        '{ Unique Modifier — Elemental, Lightning, Resistance }', '+25(-40-+40)% to Lightning Resistance'
+      ].join('\n')
+    const total = (fire: string): number | null => {
+      const q = prepareQuery(parseItem(ventor(fire)), db)
+      expect(q.unmatched).toEqual([])
+      return q.stats.find((s) => s.statId === 'pseudo.pseudo_total_elemental_resistance')?.value ?? null
+    }
+    expect(total('+10(-40-+40)%')).toBe(67)
+    // A negative roll lowers the total, as on the trade site.
+    expect(total('-20(-40-+40)%')).toBe(37)
+  })
+
   it('folds hybrid elemental+chaos mods into both pseudo totals', () => {
     // Pandemonium Beads: +13% all-res and +16% "Fire and Chaos Resistances".
     const q = prepareFixture('05-amulets--pandemonium-beads-70198ee7.txt')

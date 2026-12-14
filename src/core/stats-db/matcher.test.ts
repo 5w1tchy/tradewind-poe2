@@ -91,6 +91,12 @@ describe('targeted matches', () => {
     expect(candidates.some((c) => c.id === 'explicit.stat_3299347043')).toBe(true)
   })
 
+  it('resistance with a zero-crossing range matches (Ventor\'s Gamble)', () => {
+    const candidates = match('+10(-40-+40)% to Fire Resistance', ['explicit'])
+    expect(candidates[0]?.text).toMatch(/Fire Resistance/)
+    expect(candidates[0].category).toBe('explicit')
+  })
+
   it('resistance line with + sign matches signless trade text', () => {
     const candidates = match('+45(41-45)% to Lightning Resistance')
     expect(candidates.length).toBeGreaterThan(0)
