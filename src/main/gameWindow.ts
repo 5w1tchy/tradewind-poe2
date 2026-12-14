@@ -55,6 +55,17 @@ export class GameWindowTracker extends EventEmitter {
     this.timer = null
   }
 
+  /**
+   * Who holds keyboard focus right now — read fresh, not from the 300ms poll:
+   * the game, one of our own windows (overlay), or anything else. Synthetic
+   * keys go to whichever it is.
+   */
+  foreground(): 'game' | 'self' | 'other' {
+    const state = this.readForeground()
+    if (state === 'self') return 'self'
+    return state.active ? 'game' : 'other'
+  }
+
   private poll(): void {
     const state = this.read()
     this.isGameActive = state.active

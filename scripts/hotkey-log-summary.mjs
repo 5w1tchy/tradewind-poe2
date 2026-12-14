@@ -59,8 +59,10 @@ for (const e of events) {
   }
 }
 
-// Pair each press with the first price check that started near it.
-const checks = events.filter((e) => e.ev === 'press')
+// Pair each press with the first price check that started near it. A check run
+// from the queue (a press that landed mid-check) has no key-down of its own.
+const checks = events.filter((e) => e.ev === 'press' && !e.fromQueue)
+const queuedRuns = events.filter((e) => e.ev === 'press' && e.fromQueue)
 const used = new Set()
 for (const p of presses) {
   const c = checks.find(
@@ -76,10 +78,16 @@ const verdict = (p) => {
     if (c.outcome === 'sent') return { ok: true, why: `popup (${c.itemClass ?? '?'}, ${c.totalMs}ms)` }
     if (c.outcome === 'no-copy') {
       const k = c.copy ?? {}
-      const mods = `ctrl@C=${k.ctrlAtC} alt@C=${k.altAtC} supplied=[${(k.supplied ?? []).join(',')}]`
-      return { ok: false, why: `no item text after ${c.waitedMs}ms (clipboard ${c.clipboard}; ${mods})` }
+      const mods = `ctrl@C=${k.ctrlAtC} alt@C=${k.altAtC}${k.ctrlAtCUp !== undefined ? ` ctrl@Cup=${k.ctrlAtCUp}` : ''}` +
+        `${k.ctrlLeadMs != null ? ` ctrl-lead=${k.ctrlLeadMs}ms` : ''} supplied=[${(k.supplied ?? []).join(',')}]`
+      return { ok: false, why: `no item text after ${c.copyMs ?? c.waitedMs}ms (clipboard ${c.clipboard}; ${mods})` }
     }
-    if (c.outcome === 'busy') return { ok: false, why: `dropped: previous check still running (${c.busyForMs}ms in)` }
+    if (c.outcome === 'busy') {
+      const run = queuedRuns.find((q) => q.t > c.t && q.t - c.t <= 1000)
+      if (run?.outcome === 'sent') return { ok: true, why: `queued, then popup (${run.itemClass ?? '?'})` }
+      if (run) return { ok: false, why: `queued, then ${run.outcome === 'no-copy' ? 'no item text either' : run.outcome}` }
+      return { ok: false, why: `dropped: previous check still running (${c.busyForMs}ms in)` }
+    }
     return { ok: false, why: `dropped: ${c.outcome}` }
   }
   return {
@@ -93,13 +101,23 @@ const verdict = (p) => {
 let failed = 0
 let retried = 0
 const causes = new Map()
+const out = []
+for (const e of events.filter((e) => e.ev === 'clip')) {
+  const when = e.sinceGrabMs == null ? 'before any check' : `${e.sinceGrabMs}ms after the last one ended`
+  out.push({ t: e.t, line: ` clip  ${e.at}  item text reached the clipboard outside a check, ${when}` })
+}
 presses.forEach((p, i) => {
   const v = verdict(p)
   const next = presses[i + 1]
   const retry = !v.ok && next && next.t - p.t <= RETRY_MS
   const hold = p.upAt !== undefined ? `${p.upAt - p.t}ms` : '?'
   const mark = v.ok ? '  ok ' : retry ? 'RETRY' : ' miss'
-  console.log(`${mark}  ${p.at}  held ${hold.padStart(6)}  ${v.why}`)
+  const c = p.check
+  const ctx = c && c.fg !== undefined
+    ? `  [focus=${c.fg}${c.popupOpen ? `, popup open, cursor ${c.cursorOnPopup ? 'ON' : 'off'} popup` : ''}` +
+      `${c.offPopupMs != null ? `, left popup ${c.offPopupMs}ms ago` : ''}${c.stillMs != null ? `, mouse still ${c.stillMs}ms` : ''}]`
+    : ''
+  out.push({ t: p.t, line: `${mark}  ${p.at}  held ${hold.padStart(6)}  ${v.why}${ctx}` })
   if (!v.ok) {
     failed++
     if (retry) retried++
@@ -110,6 +128,7 @@ presses.forEach((p, i) => {
 
 // Price checks no key-down accounts for (e.g. the uiohook witness missed one).
 const orphans = checks.filter((c) => !used.has(c))
+for (const o of out.sort((a, b) => a.t - b.t)) console.log(o.line)
 
 console.log('')
 console.log(`${presses.length} keypresses, ${presses.length - failed} opened a popup, ${failed} did not (${retried} retried within ${RETRY_MS / 1000}s)`)

@@ -14,7 +14,7 @@ import { cachedFetchJson } from './dataCache'
 import { createOverlayWindow } from './overlay'
 import { GameWindowTracker, type GameState } from './gameWindow'
 import { InputManager } from './input'
-import { grabItemText } from './itemGrab'
+import { grabItemText, watchStrayItemCopies } from './itemGrab'
 import { logPress, pressLogPath } from './pressLog'
 import { sendChatCommand } from './chatCommand'
 import { TradeApiClient } from './tradeApi'
@@ -366,29 +366,46 @@ app.whenReady().then(() => {
 
   let busy = false
   let busySince = 0
+  // A press that lands while a check is running isn't lost: if that check
+  // comes back empty, it runs straight after (once, however many arrived).
+  let queued: 'native' | 'shortcut' | 'uiohook' | null = null
+  let queuedAt = 0
   // Every press and what became of it goes to the hotkey press log (pressLog.ts):
   // a failed price check is silent on screen by design, so this is the only
   // trail when a press "doesn't work".
-  const priceCheck = async (src: 'native' | 'shortcut' | 'uiohook'): Promise<void> => {
+  // Who held keyboard focus at press time: the copy keys go to that window.
+  const pressContext = (): Record<string, unknown> => ({ fg: tracker.foreground() })
+  const priceCheck = async (
+    src: 'native' | 'shortcut' | 'uiohook',
+    fromQueue = false
+  ): Promise<void> => {
     if (busy) {
-      logPress({ ev: 'press', src, outcome: 'busy', busyForMs: Date.now() - busySince })
+      queued = src
+      queuedAt = Date.now()
+      logPress({ ev: 'press', src, outcome: 'busy', busyForMs: Date.now() - busySince, ...pressContext() })
       return
     }
     if (!tracker.isGameActive) {
-      logPress({ ev: 'press', src, outcome: 'game-inactive' })
+      logPress({ ev: 'press', src, outcome: 'game-inactive', ...pressContext() })
       return
     }
     if (overlay.isFocused()) {
-      logPress({ ev: 'press', src, outcome: 'overlay-focused' })
+      logPress({ ev: 'press', src, outcome: 'overlay-focused', ...pressContext() })
       return
     }
     busy = true
     busySince = Date.now()
-    const rec: Record<string, unknown> = { ev: 'press', t: busySince, src, outcome: 'error' }
+    queued = null // drop any press queued behind the hideout command
+    const rec: Record<string, unknown> = { ev: 'press', t: busySince, src, outcome: 'error', ...pressContext() }
+    if (fromQueue) rec['fromQueue'] = true
+    // The copy's keys are still being released when the item lands; the check
+    // stays busy until they're up, but the popup doesn't wait for them.
+    let keys: Promise<unknown> | null = null
+    let sentAt = Infinity
     try {
       const grab = await grabItemText()
-      rec['copy'] = grab.copy
-      rec['waitedMs'] = grab.waitedMs
+      keys = grab.copy
+      rec['copyMs'] = grab.copyMs
       rec['clipboard'] = grab.clipboardAtEnd
       const text = grab.text
       // Nothing under the cursor — stay invisible. Most such presses are
@@ -439,12 +456,20 @@ app.whenReady().then(() => {
         y: cursor.y - overlayBounds.y
       } satisfies ItemPayload)
       rec['outcome'] = 'sent'
+      sentAt = Date.now()
       // The renderer reports its rect via tw:popup-rect once laid out; from then
       // on onCursorMove drives interactivity and auto-hide.
     } finally {
       rec['totalMs'] = Date.now() - busySince
+      if (keys) rec['copy'] = await keys.catch(() => null)
       logPress(rec)
       busy = false
+      const next = queued
+      queued = null
+      // A press that came in while we waited is retried only after a miss —
+      // once the popup is up, those were impatience. One that came in after the
+      // popup showed (while the keys were still releasing) is a fresh check.
+      if (next && (rec['outcome'] === 'no-copy' || queuedAt > sentAt)) void priceCheck(next, true)
     }
   }
   const goHideout = async (): Promise<void> => {
@@ -491,6 +516,7 @@ app.whenReady().then(() => {
     tier: nativeHooked ? 'native' : 'shortcut'
   })
   console.log(`[input] hotkey press log: ${pressLogPath()}`)
+  watchStrayItemCopies((sinceGrabMs) => logPress({ ev: 'clip', kind: 'item', sinceGrabMs }))
 
   let hotkeysClaimed = false
   const claimHotkeys = (): void => {
