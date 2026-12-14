@@ -3,6 +3,29 @@
 All notable user-facing changes to Tradewind. Newest first. The top entry of
 each release is reused verbatim as that release's GitHub Release notes.
 
+## v0.3.2
+
+### ⌨️ Ctrl+D rarely needs a second press
+Ctrl+D sometimes did nothing and had to be pressed again: about 1 in 4 times,
+often several in a row while the game was lagging (a busy map, a stash tab
+loading). The game was missing the copy keystroke Tradewind sends. It's now timed
+so the game catches it even on slow frames, and in testing misses dropped to
+about 1 in 14. The popup also opens a little faster than before. A press made
+while a check is still running is no longer ignored, and a press that finds no
+item leaves your clipboard untouched. (#107)
+
+If Ctrl+D ever misbehaves, Tradewind now keeps a small log of every press (what
+happened to it, never your clipboard contents) at
+`%APPDATA%\tradewind\logs\hotkey.log`. Attach it to a bug report. (#107)
+
+### 🔧 Fixes
+- **Ventor's Gamble** resistances now read correctly instead of showing as `?`
+  rows, and a total Elemental Resistance row appears for searching. Negative
+  resistance rolls now lower the total, as they do on the trade site. (#106)
+
+---
+**Full changelog:** https://github.com/5w1tchy/tradewind-poe2/compare/v0.3.1...v0.3.2
+
 ## v0.3.1
 
 ### ⚔️ Weapons are priced on their DPS
