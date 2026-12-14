@@ -89,6 +89,15 @@ describe('targeted matches', () => {
     })
   })
 
+  it.each(['Legacy of Silver(...) — Unscalable Value', 'Legacy of Silver(…) — Unscalable Value'])(
+    'a 1.0 elided option range matches its bare trade stat: %s',
+    (line) => {
+      // Since 1.0 the game copies the option range as "(...)" instead of words.
+      expect(match(line)[0].id).toBe('explicit.stat_264262054|11')
+      expect(parseStatLine(line)).toMatchObject({ template: 'Legacy of Silver', values: [], unscalable: true })
+    }
+  )
+
   it('maximum life maps to the known stat hash', () => {
     const candidates = match('+102(100-119) to maximum Life')
     expect(candidates[0].id).toBe('explicit.stat_3299347043')
