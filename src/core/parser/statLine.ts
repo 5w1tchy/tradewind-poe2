@@ -3,9 +3,10 @@ import type { ParsedStatLine, RollValue } from './types'
 const UNSCALABLE_SUFFIX = ' — Unscalable Value'
 
 // Matches "102", "9.3", "3,30" (some locales use comma decimals) with an
-// optional roll range "(100-119)" attached.
+// optional roll range "(100-119)" attached. A range crossing zero signs its
+// bounds — Ventor's Gamble rolls "+10(-40-+40)%" — so a bound takes + or -.
 const NUMERIC_TOKEN =
-  /(?<![\d#])(-?\d+(?:[.,]\d+)?)(?:\((-?\d+(?:[.,]\d+)?)-(-?\d+(?:[.,]\d+)?)\))?/g
+  /(?<![\d#])(-?\d+(?:[.,]\d+)?)(?:\(([+-]?\d+(?:[.,]\d+)?)-([+-]?\d+(?:[.,]\d+)?)\))?/g
 
 const toNumber = (s: string): number => Number(s.replace(',', '.'))
 
