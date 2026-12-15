@@ -1,5 +1,5 @@
 import type { ParsedStatLine } from '../parser/types'
-import { replaceNumericTokens, stripUnscalable } from '../parser/statLine'
+import { replaceNumericTokens, stripUnscalable, stripWordRange } from '../parser/statLine'
 import type { StatCandidate, StatsPayload } from './types'
 
 /** Most lines have 1-3 numbers; cap literal-restore variant explosion. */
@@ -55,7 +55,7 @@ function singularVariants(key: string): string[] {
  *     ("Pierces 5 targets" — for stats where a number is fixed text)
  */
 function candidateKeys(rawLine: string): string[] {
-  const { text } = stripUnscalable(rawLine)
+  const text = stripWordRange(stripUnscalable(rawLine).text)
 
   const tokens: string[] = []
   replaceNumericTokens(text, ({ text: t }) => {

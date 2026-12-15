@@ -245,7 +245,7 @@ exports[`parseItem on every fixture > 02-belts--mageblood-e7e9e4df.txt 1`] = `
       "lines": [
         {
           "raw": "Legacy of Quicksilver(Amethyst-Topaz) — Unscalable Value",
-          "template": "Legacy of Quicksilver(Amethyst-Topaz)",
+          "template": "Legacy of Quicksilver",
           "unscalable": true,
           "values": [],
         },
@@ -264,7 +264,7 @@ exports[`parseItem on every fixture > 02-belts--mageblood-e7e9e4df.txt 1`] = `
       "lines": [
         {
           "raw": "Legacy of Gold(Amethyst-Topaz) — Unscalable Value",
-          "template": "Legacy of Gold(Amethyst-Topaz)",
+          "template": "Legacy of Gold",
           "unscalable": true,
           "values": [],
         },
@@ -283,7 +283,7 @@ exports[`parseItem on every fixture > 02-belts--mageblood-e7e9e4df.txt 1`] = `
       "lines": [
         {
           "raw": "Legacy of Jade(Amethyst-Topaz) — Unscalable Value",
-          "template": "Legacy of Jade(Amethyst-Topaz)",
+          "template": "Legacy of Jade",
           "unscalable": true,
           "values": [],
         },
@@ -302,7 +302,7 @@ exports[`parseItem on every fixture > 02-belts--mageblood-e7e9e4df.txt 1`] = `
       "lines": [
         {
           "raw": "Legacy of Jade(Amethyst-Topaz) — Unscalable Value",
-          "template": "Legacy of Jade(Amethyst-Topaz)",
+          "template": "Legacy of Jade",
           "unscalable": true,
           "values": [],
         },

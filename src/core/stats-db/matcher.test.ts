@@ -69,15 +69,34 @@ describe('matcher coverage over all fixtures', () => {
       console.log(`\nUNMATCHED ${unmatched.length}/${total}:\n` + unmatched.join('\n'))
     }
     expect(total).toBeGreaterThan(80)
-    // Only Mageblood's dynamic unique-flavour lines ("Legacy of X(Y-Z)")
-    // are expected to miss — uniques are searched by name, not mod text.
-    expect(unmatched.length).toBeLessThanOrEqual(4)
+    expect(unmatched).toEqual([])
   })
 })
 
 describe('targeted matches', () => {
   const match = (raw: string, prefer?: string[]) =>
     db.match(parseStatLine(raw), { preferCategories: prefer })
+
+  it('a word-range option roll matches its bare trade stat (Mageblood Legacy)', () => {
+    // The advanced copy glues the option range to the rolled Legacy; trade2
+    // lists each Legacy as its own value-less option id.
+    const candidates = match('Legacy of Gold(Amethyst-Topaz) — Unscalable Value')
+    expect(candidates[0].id).toBe('explicit.stat_264262054|5')
+    expect(parseStatLine('Legacy of Gold(Amethyst-Topaz) — Unscalable Value')).toMatchObject({
+      template: 'Legacy of Gold',
+      values: [],
+      unscalable: true
+    })
+  })
+
+  it.each(['Legacy of Silver(...) — Unscalable Value', 'Legacy of Silver(…) — Unscalable Value'])(
+    'a 1.0 elided option range matches its bare trade stat: %s',
+    (line) => {
+      // Since 1.0 the game copies the option range as "(...)" instead of words.
+      expect(match(line)[0].id).toBe('explicit.stat_264262054|11')
+      expect(parseStatLine(line)).toMatchObject({ template: 'Legacy of Silver', values: [], unscalable: true })
+    }
+  )
 
   it('maximum life maps to the known stat hash', () => {
     const candidates = match('+102(100-119) to maximum Life')
