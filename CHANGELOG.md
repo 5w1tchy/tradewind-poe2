@@ -3,6 +3,23 @@
 All notable user-facing changes to Tradewind. Newest first. The top entry of
 each release is reused verbatim as that release's GitHub Release notes.
 
+## v0.3.3
+
+### 🩸 Mageblood's Legacies can be searched
+A Mageblood is priced on its Legacies, but they showed as `?` rows that couldn't
+be ticked. Each Legacy is now a normal row: tick the ones you care about and
+search. A Legacy rolled twice is searched once, because the trade site can't ask
+for two of the same Legacy. (#109)
+
+### 🔧 Fixes
+- **Prospero's Coin**: "Intimidate enemies in your Presence on kill" can now be
+  ticked and searched. The game leaves out "100% chance to" when a chance is
+  100%, so the line didn't match the trade site's stat. Any line like it now
+  searches for 100%. (#111)
+
+---
+**Full changelog:** https://github.com/5w1tchy/tradewind-poe2/compare/v0.3.2...v0.3.3
+
 ## v0.3.2
 
 ### ⌨️ Ctrl+D rarely needs a second press
