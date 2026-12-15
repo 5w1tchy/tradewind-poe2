@@ -98,6 +98,38 @@ describe('targeted matches', () => {
     }
   )
 
+  it('a chance stat printed bare at 100% matches its "#% chance to" stat', () => {
+    // The game drops "100% chance to": "Inflict Bleeding on Hit" is trade2's
+    // "#% chance to inflict Bleeding on Hit" at 100.
+    expect(match('Inflict Bleeding on Hit')[0]).toMatchObject({
+      id: 'explicit.stat_2174054121',
+      implied: 100
+    })
+    // A line that matches as printed never gets an implied value.
+    expect(match('15% chance to inflict Bleeding on Hit')[0].implied).toBeUndefined()
+  })
+
+  it("Prospero's Coin: Intimidate on kill at 100% (stat added in 1.0)", () => {
+    const coinDb = new StatsDb({
+      result: [
+        {
+          id: 'explicit',
+          entries: [
+            {
+              id: 'explicit.stat_3645995347',
+              text: '#% chance to Intimidate enemies in your Presence on kill',
+              type: 'explicit'
+            }
+          ]
+        }
+      ]
+    })
+    expect(coinDb.match(parseStatLine('Intimidate enemies in your Presence on kill'))[0]).toMatchObject({
+      id: 'explicit.stat_3645995347',
+      implied: 100
+    })
+  })
+
   it('maximum life maps to the known stat hash', () => {
     const candidates = match('+102(100-119) to maximum Life')
     expect(candidates[0].id).toBe('explicit.stat_3299347043')
