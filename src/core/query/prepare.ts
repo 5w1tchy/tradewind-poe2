@@ -430,17 +430,20 @@ function buildStatRows(
       continue
     }
     const rolls = rollValues(line, best.text)
-    let value = representativeValue(rolls)
+    // A chance stat printed bare at 100% (StatCandidate.implied): any number on
+    // the line is fixed text, and the search asks for the full 100, no spread.
+    const implied = best.implied ?? null
+    let value = implied ?? representativeValue(rolls)
     // Advanced copies carry the roll range, so representativeMin gives the tier
     // floor directly; a chat copy has no range, so fall back to the floor the
     // reconstruction recovered from the mod pool.
-    let tierMinRaw = representativeMin(rolls) ?? reconTierMin ?? null
+    let tierMinRaw = implied !== null ? null : (representativeMin(rolls) ?? reconTierMin ?? null)
     if (best.negated) {
       // increased<->reduced swap: the displayed roll (and its floor) flip sign.
       if (value !== null) value = -value
       if (tierMinRaw !== null) tierMinRaw = -tierMinRaw
     }
-    const lineSpread = spreadFor(line.template, spread)
+    const lineSpread = implied !== null ? 0 : spreadFor(line.template, spread)
     // Fractional stats (crit chance, attacks/sec) keep two decimals; flooring a
     // 4.41 tier floor to 4 would loosen the search below the tier. Integer stats
     // still floor to a whole number (an added-damage average like 8.5 -> 8 so

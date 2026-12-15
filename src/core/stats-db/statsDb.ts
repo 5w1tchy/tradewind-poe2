@@ -156,6 +156,7 @@ export class StatsDb {
       }
       if (found) break
     }
+    found ??= this.impliedChance(line.raw)
     if (!found) return []
 
     const wantLocal = options.preferLocal ?? false
@@ -165,5 +166,24 @@ export class StatsDb {
       return categoryRank * 2 + (c.local === wantLocal ? 0 : 1)
     }
     return [...found].sort((a, b) => rank(a) - rank(b))
+  }
+
+  /**
+   * At 100% the game prints a chance stat as the bare effect: Prospero's Coin's
+   * "Intimidate enemies in your Presence on kill" is trade2's "#% chance to
+   * Intimidate enemies in your Presence on kill" at 100. Only keys with no '#'
+   * left qualify, so the implied 100 is the stat's one value. Tried last: a line
+   * that matches as printed never takes this path.
+   */
+  private impliedChance(rawLine: string): StatCandidate[] | null {
+    for (const key of candidateKeys(rawLine)) {
+      if (key.includes('#')) continue
+      const lowered = key.charAt(0).toLowerCase() + key.slice(1)
+      for (const chance of new Set([`#% chance to ${key}`, `#% chance to ${lowered}`])) {
+        const hit = this.byText.get(chance)
+        if (hit) return hit.map((c) => ({ ...c, implied: 100 }))
+      }
+    }
+    return null
   }
 }
