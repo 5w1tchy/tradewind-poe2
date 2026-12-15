@@ -25,6 +25,24 @@ function prepareFixture(file: string): PreparedQuery {
   return prepareQuery(parseItem(readFileSync(join(fixturesDir, file), 'utf8')), db)
 }
 
+describe('a chance stat printed bare at 100%', () => {
+  it('searches at least 100%, not any chance', () => {
+    const q = prepareQuery(
+      parseItem(
+        'Item Class: Rings\nRarity: Magic\nRuby Ring of Bleeding\n--------\nItem Level: 80\n--------\n' +
+          '{ Suffix Modifier "of Bleeding" (Tier: 1) }\nInflict Bleeding on Hit'
+      ),
+      db
+    )
+    expect(q.unmatched).toEqual([])
+    expect(q.stats.find((s) => s.label === 'Inflict Bleeding on Hit')).toMatchObject({
+      statId: 'explicit.stat_2174054121',
+      value: 100,
+      min: 100
+    })
+  })
+})
+
 describe('chat-link affix/tier reconstruction', () => {
   // Badge a reconstructed stat the way the popup does: P#/S# (blank tier omitted).
   const badge = (q: PreparedQuery, match: string): string | undefined => {

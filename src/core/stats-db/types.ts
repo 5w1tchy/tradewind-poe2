@@ -28,4 +28,7 @@ export interface StatCandidate {
   local: boolean
   /** Matched via increased<->reduced swap — roll values must be negated in queries. */
   negated: boolean
+  /** The line prints no number for this stat because it sits at this value: a
+   *  100% chance stat copies as the bare effect ("Inflict Bleeding on Hit"). */
+  implied?: number
 }
