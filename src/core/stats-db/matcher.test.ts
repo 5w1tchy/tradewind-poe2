@@ -109,6 +109,17 @@ describe('targeted matches', () => {
     expect(match('15% chance to inflict Bleeding on Hit')[0].implied).toBeUndefined()
   })
 
+  it('"#% increased Spirit" is local on a sceptre, global everywhere else', () => {
+    // trade2 lists two explicit "#% increased Spirit" stats and labels neither
+    // "(Local)": 3984865854 is local_spirit_+% (only sceptres roll it — it's
+    // the one enchant lists, as the corruption mod is local), 1416406066 is
+    // the character's spirit_+%. Prospero's Coin rolls the global one; picking
+    // the first listed found no coins.
+    const line = parseStatLine('13% increased Spirit')
+    expect(db.match(line)[0].id).toBe('explicit.stat_1416406066')
+    expect(db.match(line, { preferLocal: true })[0].id).toBe('explicit.stat_3984865854')
+  })
+
   it("Prospero's Coin: Intimidate on kill at 100% (stat added in 1.0)", () => {
     const coinDb = new StatsDb({
       result: [

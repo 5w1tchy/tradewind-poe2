@@ -102,6 +102,15 @@ function literalMinusKeys(rawLine: string): string[] {
   return signed ? [key, ...singularVariants(key)] : []
 }
 
+/**
+ * Local stats whose trade text carries no "(Local)" label, by stat number (the
+ * same under explicit/enchant/rune/…). trade2 lists two "#% increased Spirit":
+ * 3984865854 is local_spirit_+% (sceptres only — and the one enchant lists, as
+ * the corruption mod is local), 1416406066 the character's spirit_+%. Unlabeled,
+ * the first listed won everywhere, so Prospero's Coin's Spirit found nothing.
+ */
+const UNLABELED_LOCAL_STATS = new Set(['3984865854'])
+
 export interface MatchOptions {
   /** Stat categories to rank first, in order (e.g. ['rune', 'explicit']). */
   preferCategories?: string[]
@@ -123,7 +132,9 @@ export class StatsDb {
           id: entry.id,
           category: group.id,
           text: entry.text,
-          local: / \(Local\)$/.test(entry.text),
+          local:
+            / \(Local\)$/.test(entry.text) ||
+            UNLABELED_LOCAL_STATS.has(entry.id.split('.stat_')[1] ?? ''),
           negated: false
         }
         this.index(normalizeStatText(entry.text), candidate)
