@@ -1032,6 +1032,29 @@ describe('prepareQuery', () => {
     expect(q.uncutSupportLevels).toBeNull()
   })
 
+  it('a lineage support gem with no exchange id never shows the uncut ladder', () => {
+    // GGG's 1.0 static data lists no lineage gems, so the id can be missing
+    // (poe2scout down). Lineage supports can't be cut from an Uncut Support
+    // Gem, so its 1-5 ex ladder would be a wrong price for a gem worth divines.
+    const item = parseItem(
+      [
+        'Item Class: Support Gems',
+        'Rarity: Gem',
+        "Vorana's Siege",
+        '--------',
+        'Support, Lineage',
+        "Category: Vorana's Siege",
+        '--------',
+        'Requires: Level 65'
+      ].join('\n')
+    )
+    const q = prepareQuery(item, db, { exchangeIds: {} })
+
+    expect(q.exchangeId).toBeNull()
+    expect(q.type).toBe("Vorana's Siege")
+    expect(q.uncutSupportLevels).toBeNull()
+  })
+
   it('a gem with no exchange id still uses the live gem search', () => {
     const item = parseItem(
       ['Item Class: Skill Gems', 'Rarity: Gem', 'Spark', '--------', 'Level: 20'].join('\n')

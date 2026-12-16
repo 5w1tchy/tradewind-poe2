@@ -60,6 +60,8 @@ interface SnapshotIndex {
   /** Exalted price by display name (a unique's Name, else the Text) — the
    *  sanity anchor a live estimate is refereed against. */
   anchors: Map<string, number>
+  /** Priced lineage support gems: normalized Text → ApiId. See lineageGemId. */
+  lineageIds: Map<string, string>
   rates: ExchangeRates
 }
 
@@ -145,6 +147,23 @@ export class ExchangeSnapshotProvider {
       iconUrl: row.IconUrl ?? null,
       priceExalted: row.CurrentPrice,
       rates: snap.rates
+    }
+  }
+
+  /**
+   * A lineage support gem's exchange id, from this snapshot. GGG's 1.0 static
+   * data ships its Lineage Support Gems group empty, so these gems get no id
+   * there and would be priced as a cuttable support (the 1-5 ex Uncut ladder on
+   * a gem worth divines). poe2scout still lists them under the same ids. Only a
+   * gem with a price gets one: the id sends the item to the chart view, and an
+   * unpriced one would fall back to the live exchange, which doesn't know it.
+   */
+  async lineageGemId(league: string, name: string): Promise<string | null> {
+    try {
+      return (await this.loadIndex(league)).lineageIds.get(norm(name)) ?? null
+    } catch (err) {
+      console.warn('[exchange] snapshot unavailable for lineage ids:', err)
+      return null
     }
   }
 
@@ -304,12 +323,16 @@ export class ExchangeSnapshotProvider {
     const byNameType = new Map<string, RawItem>()
     const byType = new Map<string, RawItem[]>()
     const anchors = new Map<string, number>()
+    const lineageIds = new Map<string, string>()
     for (const item of items) {
       if (typeof item.CurrentPrice === 'number' && item.CurrentPrice > 0) {
         // Uniques carry the clean name in Name; currency/stackables in Text.
         const key = item.Name || item.Text
         if (key && !anchors.has(key)) anchors.set(key, item.CurrentPrice)
         if (item.Text && !anchors.has(item.Text)) anchors.set(item.Text, item.CurrentPrice)
+        if (item.CategoryApiId === 'lineagesupportgems' && item.ApiId && item.Text) {
+          lineageIds.set(norm(item.Text), item.ApiId)
+        }
       }
       if (item.ApiId && !byApiId.has(item.ApiId)) byApiId.set(item.ApiId, item)
       // Uniques have no ApiId but carry Name+Type — index them for #80's banner.
@@ -326,8 +349,8 @@ export class ExchangeSnapshotProvider {
     const priceOf = (id: string): number => byApiId.get(id)?.CurrentPrice ?? 0
     const rates: ExchangeRates = { divine: priceOf('divine'), chaos: priceOf('chaos') }
     console.log(
-      `[exchange] snapshot ready for ${league} (${byApiId.size} exchange, ${byNameType.size} uniques)`
+      `[exchange] snapshot ready for ${league} (${byApiId.size} exchange, ${byNameType.size} uniques, ${lineageIds.size} lineage gems)`
     )
-    return { byApiId, byNameType, byType, anchors, rates }
+    return { byApiId, byNameType, byType, anchors, lineageIds, rates }
   }
 }
