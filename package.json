@@ -1,6 +1,6 @@
 {
   "name": "tradewind",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Path of Exile 2 trade companion overlay",
   "main": "./out/main/index.js",
   "private": true,

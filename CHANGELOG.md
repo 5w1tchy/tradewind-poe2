@@ -3,6 +3,37 @@
 All notable user-facing changes to Tradewind. Newest first. The top entry of
 each release is reused verbatim as that release's GitHub Release notes.
 
+## v0.3.4
+
+### 💬 Ctrl+D works on items linked in chat
+Pressing Ctrl+D on an item linked in chat did nothing. The game refuses the
+detailed copy Tradewind asks for there, and now and then an inventory item does
+the same. When that happens, the same press now falls back to the game's plain
+copy, so the popup opens anyway (about a quarter of a second later).
+Mod tiers on those items are worked out from the rolled values. (#113)
+
+### ⏳ No more endless "searching…"
+When poe2scout, where Tradewind gets currency prices, stopped answering, a search
+could sit on "searching…" for minutes. Tradewind now uses the last prices it
+saved and refreshes them in the background, so a slow poe2scout never holds up a
+check. A trade search that gets no answer gives up after 20 seconds with a clear
+message instead of hanging. (#113)
+
+### 💰 Prices in chaos
+Prices now read in divine from 1 div, in chaos from 1 chaos, and in exalted only
+below that. The divine and chaos rates come from poe2scout, which follows the
+in-game Currency Exchange, instead of the trade site's currency listings. Those
+were so full of joke asks that 1 chaos once read as 5000 ex. (#113)
+
+### 🔧 Fixes
+- **Prospero's Coin**: "-0.3 seconds to base Energy Shield Recharge delay" and
+  "+1% to Maximum Lightning Resistance per 3 Green Support Gems Socketed" can now
+  be ticked and searched. The trade site has no number for the gem count, so the
+  second one searches for the mod being there. (#113)
+
+---
+**Full changelog:** https://github.com/5w1tchy/tradewind-poe2/compare/v0.3.3...v0.3.4
+
 ## v0.3.3
 
 ### 🩸 Mageblood's Legacies can be searched
