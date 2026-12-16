@@ -130,6 +130,60 @@ describe('targeted matches', () => {
     })
   })
 
+  it("Prospero's Coin: a minus kept as trade text matches a negative roll, negated", () => {
+    // trade2 lists "-# second to base Energy Shield Recharge delay" (# is the
+    // magnitude); the game prints "-0.3 seconds", plural.
+    const coinDb = new StatsDb({
+      result: [
+        {
+          id: 'explicit',
+          entries: [
+            {
+              id: 'explicit.stat_4231559485',
+              text: '-# second to base Energy Shield Recharge delay',
+              type: 'explicit'
+            }
+          ]
+        }
+      ]
+    })
+    expect(coinDb.match(parseStatLine('-0.3 seconds to base Energy Shield Recharge delay'))[0]).toMatchObject({
+      id: 'explicit.stat_4231559485',
+      negated: true
+    })
+    // A positive roll has no minus to restore, so it can't take this path.
+    expect(coinDb.match(parseStatLine('0.3 seconds to base Energy Shield Recharge delay'))).toEqual([])
+  })
+
+  it("Prospero's Coin: a \"per 3 … Gems\" line matches trade's count-less \"per … Gem\", existence-only", () => {
+    // The game stat is maximum_lightning_resistance_+1_per_X_corresponding_support
+    // (X = 3 on the coin); trade2 words it as X=1, with no number.
+    const coinDb = new StatsDb({
+      result: [
+        {
+          id: 'explicit',
+          entries: [
+            {
+              id: 'explicit.stat_4155166839',
+              text: '+1% to Maximum Lightning Resistance per Green Support Gem Socketed',
+              type: 'explicit'
+            }
+          ]
+        }
+      ]
+    })
+    const line = '+1% to Maximum Lightning Resistance per 3 Green Support Gems Socketed'
+    expect(coinDb.match(parseStatLine(line))[0]).toMatchObject({
+      id: 'explicit.stat_4155166839',
+      existenceOnly: true
+    })
+    // A line that matches as printed never takes this path.
+    expect(
+      coinDb.match(parseStatLine('+1% to Maximum Lightning Resistance per Green Support Gem Socketed'))[0]
+        .existenceOnly
+    ).toBeUndefined()
+  })
+
   it('maximum life maps to the known stat hash', () => {
     const candidates = match('+102(100-119) to maximum Life')
     expect(candidates[0].id).toBe('explicit.stat_3299347043')

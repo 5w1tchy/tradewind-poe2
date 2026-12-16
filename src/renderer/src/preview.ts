@@ -267,6 +267,7 @@ const SAMPLE_OUTCOME: SearchOutcome = {
     excludedLowball: 2,
     cutoffExalted: 55,
     divineRate: 320,
+    chaosRate: 12,
     anchorExalted: 118
   }
 }

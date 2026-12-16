@@ -106,7 +106,8 @@ export function estimatePrice(
     excludedCurrency,
     excludedLowball: normalized.filter((v) => v < cutoff).length,
     cutoffExalted: cutoff,
-    divineRate: rates['divine'] ?? null
+    divineRate: rates['divine'] ?? null,
+    chaosRate: rates['chaos'] ?? null
   }
   if (anchorExalted !== undefined) {
     estimate.anchorExalted = anchorExalted

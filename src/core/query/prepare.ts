@@ -124,6 +124,16 @@ function rollValues(line: ParsedStatLine, candidateText: string): RollValue[] {
   return rolls.length > 0 ? rolls : line.values
 }
 
+/**
+ * A roll with its sign flipped. The flipped range's floor is whichever end
+ * comes out lower, since the game prints ranges either way round ("4(4-2)
+ * fewer"); taking the printed min as-is could put the floor above the roll.
+ */
+function negateRoll(r: RollValue): RollValue {
+  if (r.min === undefined || r.max === undefined) return { value: -r.value }
+  return { value: -r.value, min: Math.min(-r.min, -r.max), max: Math.max(-r.min, -r.max) }
+}
+
 function representativeValue(values: RollValue[]): number | null {
   if (values.length === 0) return null
   const sum = values.reduce((acc, v) => acc + v.value, 0)
@@ -429,20 +439,22 @@ function buildStatRows(
       unmatched.push(line.raw)
       continue
     }
-    const rolls = rollValues(line, best.text)
+    // An existence-only match (an elided "per X" count) has no number trade can
+    // filter on: no rolls, so no value and no tier floor.
+    const rolls = best.existenceOnly ? [] : rollValues(line, best.text)
+    // A negated match (increased<->reduced swap, or a literal "-#" in the trade
+    // text) flips the displayed roll's sign, range included.
+    const searchRolls = best.negated ? rolls.map(negateRoll) : rolls
     // A chance stat printed bare at 100% (StatCandidate.implied): any number on
     // the line is fixed text, and the search asks for the full 100, no spread.
     const implied = best.implied ?? null
-    let value = implied ?? representativeValue(rolls)
+    const value = implied ?? representativeValue(searchRolls)
     // Advanced copies carry the roll range, so representativeMin gives the tier
     // floor directly; a chat copy has no range, so fall back to the floor the
     // reconstruction recovered from the mod pool.
-    let tierMinRaw = implied !== null ? null : (representativeMin(rolls) ?? reconTierMin ?? null)
-    if (best.negated) {
-      // increased<->reduced swap: the displayed roll (and its floor) flip sign.
-      if (value !== null) value = -value
-      if (tierMinRaw !== null) tierMinRaw = -tierMinRaw
-    }
+    const reconFloor = reconTierMin === undefined ? null : best.negated ? -reconTierMin : reconTierMin
+    const tierMinRaw =
+      implied !== null || best.existenceOnly ? null : (representativeMin(searchRolls) ?? reconFloor)
     const lineSpread = implied !== null ? 0 : spreadFor(line.template, spread)
     // Fractional stats (crit chance, attacks/sec) keep two decimals; flooring a
     // 4.41 tier floor to 4 would loosen the search below the tier. Integer stats

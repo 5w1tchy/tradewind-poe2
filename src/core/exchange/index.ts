@@ -25,12 +25,13 @@ export function toDenominations(exalted: number, rates: ExchangeRates): Denomina
 
 /**
  * The denomination to lead a price with: divine once it reads as a whole-ish
- * number (at least 1 div), else exalted — always exalted without a divine rate.
+ * number (at least 1 div), else chaos from 1 chaos, else exalted. A unit with no
+ * rate is skipped, so exalted is always the last resort.
  */
 export function leadPrice(d: Denominations): PricePart {
-  return d.divine !== null && d.divine >= 1
-    ? { unit: 'divine', amount: d.divine }
-    : { unit: 'exalted', amount: d.exalted }
+  if (d.divine !== null && d.divine >= 1) return { unit: 'divine', amount: d.divine }
+  if (d.chaos !== null && d.chaos >= 1) return { unit: 'chaos', amount: d.chaos }
+  return { unit: 'exalted', amount: d.exalted }
 }
 
 /**

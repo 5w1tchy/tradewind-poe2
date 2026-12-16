@@ -34,12 +34,12 @@ function antonymKeys(text: string): string[] {
 }
 
 // "Has # Charm Slots" (display, pluralized) vs "Has # Charm Slot" (trade text).
-// One variant per candidate word, singularized.
+// One variant per candidate word, singularized ("Gems" too, so 3+ letters).
 function singularVariants(key: string): string[] {
   const words = key.split(' ')
   const out: string[] = []
   words.forEach((word, i) => {
-    if (/^[A-Za-z]{4,}s$/.test(word) && !word.endsWith('ss')) {
+    if (/^[A-Za-z]{3,}s$/.test(word) && !word.endsWith('ss')) {
       const copy = [...words]
       copy[i] = word.slice(0, -1)
       out.push(copy.join(' '))
@@ -80,6 +80,26 @@ function candidateKeys(rawLine: string): string[] {
   }
   keys.push(...singularVariants(main))
   return [...new Set(keys)]
+}
+
+/**
+ * Keys for a trade stat that keeps a minus as fixed text: Prospero's Coin's
+ * "-0.3 seconds to base Energy Shield Recharge delay" is trade2's "-# second to
+ * base Energy Shield Recharge delay", where # is the magnitude. The parser
+ * reads "-0.3" as one signed value, so put the minus back as text; a hit is
+ * flagged `negated` so the query searches 0.3. Empty when no number is negative.
+ */
+function literalMinusKeys(rawLine: string): string[] {
+  const text = stripWordRange(stripUnscalable(rawLine).text)
+  let signed = false
+  const key = replaceNumericTokens(text, ({ text: t }) => {
+    if (!t.startsWith('-')) return '#'
+    signed = true
+    return '-#'
+  })
+    .replace(/\+#/g, '#')
+    .trim()
+  return signed ? [key, ...singularVariants(key)] : []
 }
 
 export interface MatchOptions {
@@ -135,7 +155,8 @@ export class StatsDb {
   /**
    * Find trade stat candidates for a parsed mod line. Tries exact template
    * match first, then literal-restore variants, then an increased<->reduced
-   * swap (candidates from the swap are flagged `negated`).
+   * swap, then a minus kept as literal text (candidates from either of those
+   * are flagged `negated`).
    */
   match(line: ParsedStatLine, options: MatchOptions = {}): StatCandidate[] {
     const prefer = options.preferCategories ?? ['explicit']
@@ -156,6 +177,16 @@ export class StatsDb {
       }
       if (found) break
     }
+    if (!found) {
+      for (const key of literalMinusKeys(line.raw)) {
+        const hit = this.byText.get(key)
+        if (hit) {
+          found = hit.map((c) => ({ ...c, negated: true }))
+          break
+        }
+      }
+    }
+    found ??= this.elidedPerCount(line.raw)
     found ??= this.impliedChance(line.raw)
     if (!found) return []
 
@@ -166,6 +197,25 @@ export class StatsDb {
       return categoryRank * 2 + (c.local === wantLocal ? 0 : 1)
     }
     return [...found].sort((a, b) => rank(a) - rank(b))
+  }
+
+  /**
+   * trade2 can list a "per X" stat under its X=1 wording, with no number at all:
+   * Prospero's Coin's "+1% to Maximum Lightning Resistance per 3 Green Support
+   * Gems Socketed" is trade2's "… per Green Support Gem Socketed". So drop the
+   * count after "per" and singularize. Trade has nothing to filter the count
+   * on, so a hit is `existenceOnly`: the row searches for the stat, no value.
+   */
+  private elidedPerCount(rawLine: string): StatCandidate[] | null {
+    for (const key of candidateKeys(rawLine)) {
+      if (!/\bper # [A-Za-z]/.test(key)) continue
+      const elided = key.replace(/\bper # (?=[A-Za-z])/g, 'per ')
+      for (const k of [elided, ...singularVariants(elided)]) {
+        const hit = this.byText.get(k)
+        if (hit) return hit.map((c) => ({ ...c, existenceOnly: true }))
+      }
+    }
+    return null
   }
 
   /**

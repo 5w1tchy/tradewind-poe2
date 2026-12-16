@@ -66,7 +66,7 @@ export default function UncutSupportBanner({
       <ul className={styles.rows}>
         {quotes.map((q) => {
           const denom = toDenominations(q.priceExalted, q.rates)
-          // Lead with divine once it reads as a whole-ish number, else exalted.
+          // Lead with divine from 1 div, chaos from 1 chaos, else exalted.
           const { unit, amount } = leadPrice(denom)
           return (
             <li key={q.apiId} className={styles.row}>

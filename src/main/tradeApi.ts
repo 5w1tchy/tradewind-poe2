@@ -42,6 +42,24 @@ function sleep(ms: number): Promise<void> {
 /** Longest pre-throttle pause we hide from the user; beyond this we fail fast. */
 const MAX_SILENT_WAIT_MS = 10_000
 
+/** Cap on one trade request, body included. Searches answer in a few seconds. */
+const REQUEST_TIMEOUT_MS = 20_000
+
+/**
+ * A readable message for a request that never got an answer. The raw errors are
+ * "fetch failed" (connect timed out or refused) and "The operation was aborted
+ * due to timeout"; neither says the trade site is the one not answering.
+ */
+function networkError(err: unknown): Error {
+  if (err instanceof Error && err.name === 'TimeoutError') {
+    return new Error(`pathofexile.com didn't answer within ${REQUEST_TIMEOUT_MS / 1000}s. Try again.`)
+  }
+  if (err instanceof TypeError && err.message === 'fetch failed') {
+    return new Error("Couldn't connect to pathofexile.com. Try again.")
+  }
+  return err instanceof Error ? err : new Error(String(err))
+}
+
 export class RateLimitedError extends Error {
   constructor(readonly waitSeconds: number) {
     super(`Rate limited by GGG — try again in ~${waitSeconds}s`)
@@ -456,8 +474,26 @@ export class TradeApiClient {
       const headers = { ...(init.headers as Record<string, string>), 'User-Agent': USER_AGENT }
 
       for (let attempt = 0; ; attempt++) {
+        const queuedAt = Date.now()
         await limiter.waitTurn()
-        const res = await fetch(url, { ...init, headers })
+        const sentAt = Date.now()
+        // Every GGG call shares this queue, so a request that never answers
+        // would stall every search behind it. Node's fetch only times out the
+        // connect (10s); an open connection waits 5 min for headers. The signal
+        // also bounds the body read below.
+        const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+        let res: Response
+        try {
+          res = await fetch(url, { ...init, headers, signal })
+        } catch (err) {
+          console.warn(`[trade] ${kind} failed after ${Date.now() - sentAt}ms (limiter wait ${sentAt - queuedAt}ms)`)
+          throw networkError(err)
+        }
+        // Where a slow check spent its time: our limiter, or GGG's answer.
+        console.log(
+          `[trade] ${kind} ${res.status}: limiter wait ${sentAt - queuedAt}ms, response ${Date.now() - sentAt}ms` +
+            ` | state ${res.headers.get('x-rate-limit-ip-state') ?? '-'}`
+        )
         limiter.updateFromHeaders(res.headers)
 
         if (res.status === 429) {
@@ -474,7 +510,11 @@ export class TradeApiClient {
           const text = await res.text().catch(() => '')
           throw new Error(`trade ${kind} HTTP ${res.status}: ${text.slice(0, 300)}`)
         }
-        return (await res.json()) as T
+        try {
+          return (await res.json()) as T
+        } catch (err) {
+          throw networkError(err)
+        }
       }
     })
   }

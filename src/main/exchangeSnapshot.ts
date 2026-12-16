@@ -10,9 +10,14 @@ import { cachedFetchJson, USER_AGENT } from './dataCache'
 const REALM = 'poe2'
 // poe2scout moved its API off the site's /api path onto its own subdomain
 // (late 2026); the old https://poe2scout.com/api/... now serves the SPA's HTML
-// shell with a 200. Response shapes are unchanged. Shared with scoutAnchor.ts.
+// shell with a 200. Response shapes are unchanged.
 export const SCOUT_API_BASE = `https://api.poe2scout.com/${REALM}`
 const API_BASE = SCOUT_API_BASE
+// poe2scout is a soft dependency, so it gets a short leash: on 2026-12-16 it
+// accepted connections and then never answered, and every search waited on it.
+// Past this a request fails and the caller falls back (stale cache, the trade
+// book, or no anchor).
+const SCOUT_TIMEOUT_MS = 8_000
 // poe2scout recomputes its snapshot ~every 6h; revalidate this often (an
 // If-Modified-Since 304 keeps it cheap) so prices don't drift far, but don't
 // refetch every check.
@@ -52,6 +57,9 @@ interface SnapshotIndex {
   /** Uniques bucketed by base `type` — for an *unidentified* unique we know only
    *  the base, so we list every unique that drops on it (#88). See typeKey. */
   byType: Map<string, RawItem[]>
+  /** Exalted price by display name (a unique's Name, else the Text) — the
+   *  sanity anchor a live estimate is refereed against. */
+  anchors: Map<string, number>
   rates: ExchangeRates
 }
 
@@ -90,6 +98,30 @@ export class ExchangeSnapshotProvider {
   private indexPending = new Map<string, Promise<SnapshotIndex>>()
   private history = new Map<string, { value: CurrencyPoint[]; at: number }>()
   private historyPending = new Map<string, Promise<CurrencyPoint[]>>()
+
+  /** The snapshot's own exalted-per-unit divine/chaos rates (0 = missing). */
+  async rates(league: string): Promise<ExchangeRates | null> {
+    try {
+      return (await this.loadIndex(league)).rates
+    } catch (err) {
+      console.warn('[exchange] snapshot unavailable for rates:', err)
+      return null
+    }
+  }
+
+  /**
+   * Aggregate prices by display name, the optional sanity anchor for a live
+   * estimate. Strictly optional: empty when the snapshot is unavailable, and
+   * the live order book stays the primary source.
+   */
+  async anchors(league: string): Promise<Map<string, number>> {
+    try {
+      return (await this.loadIndex(league)).anchors
+    } catch (err) {
+      console.warn('[exchange] snapshot unavailable for anchors:', err)
+      return new Map()
+    }
+  }
 
   /**
    * Aggregate quote for an exchange item, keyed by its trade id (which matches
@@ -229,7 +261,10 @@ export class ExchangeSnapshotProvider {
 
   private async fetchHistory(league: string, apiId: string): Promise<CurrencyPoint[]> {
     const url = `${API_BASE}/Leagues/${encodeURIComponent(league)}/Currencies/${encodeURIComponent(apiId)}`
-    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } })
+    const res = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT },
+      signal: AbortSignal.timeout(SCOUT_TIMEOUT_MS)
+    })
     if (!res.ok) throw new Error(`scout history HTTP ${res.status}`)
     const detail = (await res.json()) as RawCurrencyDetail
     // PriceLogs arrive newest-first with null gaps (the in-progress bucket);
@@ -258,11 +293,24 @@ export class ExchangeSnapshotProvider {
 
   private async buildIndex(league: string): Promise<SnapshotIndex> {
     const url = `${API_BASE}/Leagues/${encodeURIComponent(league)}/Items`
-    const items = await cachedFetchJson<RawItem[]>(snapshotName(league), url, SNAPSHOT_FRESH_MS)
+    // Stale-while-revalidate: a search waits on this (rates, anchors), so a slow
+    // poe2scout must cost staleness, not seconds. Only a first-ever fetch waits.
+    const items = await cachedFetchJson<RawItem[]>(snapshotName(league), url, {
+      freshMs: SNAPSHOT_FRESH_MS,
+      timeoutMs: SCOUT_TIMEOUT_MS,
+      staleWhileRevalidate: true
+    })
     const byApiId = new Map<string, RawItem>()
     const byNameType = new Map<string, RawItem>()
     const byType = new Map<string, RawItem[]>()
+    const anchors = new Map<string, number>()
     for (const item of items) {
+      if (typeof item.CurrentPrice === 'number' && item.CurrentPrice > 0) {
+        // Uniques carry the clean name in Name; currency/stackables in Text.
+        const key = item.Name || item.Text
+        if (key && !anchors.has(key)) anchors.set(key, item.CurrentPrice)
+        if (item.Text && !anchors.has(item.Text)) anchors.set(item.Text, item.CurrentPrice)
+      }
       if (item.ApiId && !byApiId.has(item.ApiId)) byApiId.set(item.ApiId, item)
       // Uniques have no ApiId but carry Name+Type — index them for #80's banner.
       if (item.Name && item.Type) {
@@ -280,6 +328,6 @@ export class ExchangeSnapshotProvider {
     console.log(
       `[exchange] snapshot ready for ${league} (${byApiId.size} exchange, ${byNameType.size} uniques)`
     )
-    return { byApiId, byNameType, byType, rates }
+    return { byApiId, byNameType, byType, anchors, rates }
   }
 }

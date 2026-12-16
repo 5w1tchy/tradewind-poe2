@@ -43,6 +43,79 @@ describe('a chance stat printed bare at 100%', () => {
   })
 })
 
+describe('a trade stat with a literal minus ("-# second")', () => {
+  const coinDb = new StatsDb({
+    result: [
+      {
+        id: 'explicit',
+        entries: [
+          {
+            id: 'explicit.stat_4231559485',
+            text: '-# second to base Energy Shield Recharge delay',
+            type: 'explicit'
+          }
+        ]
+      }
+    ]
+  })
+  const prepareLine = (line: string): PreparedQuery =>
+    prepareQuery(
+      parseItem(
+        'Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\nItem Level: 80\n--------\n' +
+          `{ Suffix Modifier "of Testing" (Tier: 1) }\n${line}`
+      ),
+      coinDb
+    )
+
+  it('searches the magnitude, not the signed roll', () => {
+    const q = prepareLine('-0.3 seconds to base Energy Shield Recharge delay')
+    expect(q.unmatched).toEqual([])
+    expect(q.stats.find((s) => s.statId === 'explicit.stat_4231559485')).toMatchObject({ value: 0.3 })
+  })
+
+  it('the flipped range floors at its weaker end, below the roll', () => {
+    const q = prepareLine('-0.3(-0.4--0.2) seconds to base Energy Shield Recharge delay')
+    expect(q.stats.find((s) => s.statId === 'explicit.stat_4231559485')).toMatchObject({
+      value: 0.3,
+      tierMin: 0.2
+    })
+  })
+})
+
+describe('a "per X" stat trade words without its count', () => {
+  it('searches for the stat being present, with no value', () => {
+    const coinDb = new StatsDb({
+      result: [
+        {
+          id: 'explicit',
+          entries: [
+            {
+              id: 'explicit.stat_4155166839',
+              text: '+1% to Maximum Lightning Resistance per Green Support Gem Socketed',
+              type: 'explicit'
+            }
+          ]
+        }
+      ]
+    })
+    const q = prepareQuery(
+      parseItem(
+        'Item Class: Rings\nRarity: Magic\nRuby Ring\n--------\nItem Level: 80\n--------\n' +
+          '{ Suffix Modifier "of Testing" (Tier: 1) }\n' +
+          '+1% to Maximum Lightning Resistance per 3 Green Support Gems Socketed'
+      ),
+      coinDb
+    )
+    expect(q.unmatched).toEqual([])
+    expect(q.stats.find((s) => s.statId === 'explicit.stat_4155166839')).toMatchObject({
+      value: null,
+      tierMin: null,
+      min: null,
+      max: null
+    })
+  })
+})
+
 describe('chat-link affix/tier reconstruction', () => {
   // Badge a reconstructed stat the way the popup does: P#/S# (blank tier omitted).
   const badge = (q: PreparedQuery, match: string): string | undefined => {
