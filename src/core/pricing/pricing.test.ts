@@ -156,6 +156,32 @@ describe('formatting', () => {
     expect(formatExalted(450, null)).toBe('450 ex')
   })
 
+  it('reads in chaos from one chaos up to one divine (1.0: 1 chaos ≈ 7 ex)', () => {
+    expect(formatExalted(3.5, 175, 7)).toBe('3.5 ex')
+    expect(formatExalted(7, 175, 7)).toBe('1 chaos')
+    expect(formatExalted(98, 175, 7)).toBe('14 chaos')
+    expect(formatExalted(350, 175, 7)).toBe('2 div')
+    // No divine rate: chaos all the way up.
+    expect(formatExalted(350, null, 7)).toBe('50 chaos')
+  })
+
+  it('formats ranges in chaos below a divine', () => {
+    const est = {
+      confidence: 'high' as const,
+      sampleSize: 8,
+      total: 100,
+      excludedCurrency: 0,
+      excludedLowball: 0,
+      cutoffExalted: 0,
+      divineRate: 175,
+      chaosRate: 7
+    }
+    expect(formatEstimateRange({ ...est, lowExalted: 35, highExalted: 56 })).toBe('5–8 chaos')
+    // A low end under one chaos still reads in the high end's unit.
+    expect(formatEstimateRange({ ...est, lowExalted: 3.5, highExalted: 14 })).toBe('0.5–2 chaos')
+    expect(formatEstimateRange({ ...est, lowExalted: 140, highExalted: 210 })).toBe('0.8–1.2 div')
+  })
+
   it('formats ranges in one unit, collapsing equal ends', () => {
     const base = {
       confidence: 'high' as const,
@@ -163,7 +189,8 @@ describe('formatting', () => {
       total: 100,
       excludedCurrency: 0,
       excludedLowball: 0,
-      cutoffExalted: 0
+      cutoffExalted: 0,
+      chaosRate: null
     }
     expect(
       formatEstimateRange({ ...base, lowExalted: 5, highExalted: 8, divineRate: 300 })

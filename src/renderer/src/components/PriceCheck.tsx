@@ -1108,7 +1108,7 @@ export default function PriceCheck({ payload }: { payload: ItemPayload }): React
                 <>
                   {/* Every ask is far from the going rate — the rate is the honest headline. */}
                   <span className={styles['est-range']}>
-                    ≈ {formatExalted(outcome.estimate.anchorExalted!, outcome.estimate.divineRate)}
+                    ≈ {formatExalted(outcome.estimate.anchorExalted!, outcome.estimate.divineRate, outcome.estimate.chaosRate)}
                   </span>
                   <span className={styles['est-market']} title="aggregate market rate (poe2scout)">
                     market rate
@@ -1134,7 +1134,7 @@ export default function PriceCheck({ payload }: { payload: ItemPayload }): React
                       className={styles['est-market']}
                       title="aggregate market rate (poe2scout) — real trades usually land between this and the asks"
                     >
-                      ref ~{formatExalted(outcome.estimate.anchorExalted, outcome.estimate.divineRate)}
+                      ref ~{formatExalted(outcome.estimate.anchorExalted, outcome.estimate.divineRate, outcome.estimate.chaosRate)}
                     </span>
                   )}
                 </>

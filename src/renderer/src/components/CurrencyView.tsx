@@ -83,8 +83,9 @@ export default function CurrencyView({
   const trendCls = trend > 0 ? styles.up : trend < 0 ? styles.down : styles.flat
   const liquidity = liquidityOf(history)
 
+  // The chart reads in the lead unit; leadPrice only picks a unit with a rate.
   const formatChartValue = (exalted: number): string =>
-    primary === 'divine' ? formatAmount(exalted / quote.rates.divine) : formatAmount(exalted)
+    primary === 'exalted' ? formatAmount(exalted) : formatAmount(exalted / quote.rates[primary])
 
   return (
     <div className={styles.view}>

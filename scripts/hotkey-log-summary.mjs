@@ -75,7 +75,11 @@ for (const p of presses) {
 const verdict = (p) => {
   if (p.check) {
     const c = p.check
-    if (c.outcome === 'sent') return { ok: true, why: `popup (${c.itemClass ?? '?'}, ${c.totalMs}ms)` }
+    if (c.outcome === 'sent') {
+      // via 'plain': Ctrl+Alt+C got nothing and the Ctrl+C fallback copied it.
+      const via = c.via === 'plain' ? ', plain copy' : ''
+      return { ok: true, why: `popup (${c.itemClass ?? '?'}, ${c.totalMs}ms${via})` }
+    }
     if (c.outcome === 'no-copy') {
       const k = c.copy ?? {}
       const mods = `ctrl@C=${k.ctrlAtC} alt@C=${k.altAtC}${k.ctrlAtCUp !== undefined ? ` ctrl@Cup=${k.ctrlAtCUp}` : ''}` +
@@ -114,7 +118,7 @@ presses.forEach((p, i) => {
   const mark = v.ok ? '  ok ' : retry ? 'RETRY' : ' miss'
   const c = p.check
   const ctx = c && c.fg !== undefined
-    ? `  [focus=${c.fg}${c.popupOpen ? `, popup open, cursor ${c.cursorOnPopup ? 'ON' : 'off'} popup` : ''}` +
+    ? `  [focus=${c.fg}${c.cursor ? `, cursor ${c.cursor[0]},${c.cursor[1]}` : ''}${c.popupOpen ? `, popup open, cursor ${c.cursorOnPopup ? 'ON' : 'off'} popup` : ''}` +
       `${c.offPopupMs != null ? `, left popup ${c.offPopupMs}ms ago` : ''}${c.stillMs != null ? `, mouse still ${c.stillMs}ms` : ''}]`
     : ''
   out.push({ t: p.t, line: `${mark}  ${p.at}  held ${hold.padStart(6)}  ${v.why}${ctx}` })
@@ -132,6 +136,8 @@ for (const o of out.sort((a, b) => a.t - b.t)) console.log(o.line)
 
 console.log('')
 console.log(`${presses.length} keypresses, ${presses.length - failed} opened a popup, ${failed} did not (${retried} retried within ${RETRY_MS / 1000}s)`)
+const plainSaves = presses.filter((p) => p.check?.outcome === 'sent' && p.check.via === 'plain').length
+if (plainSaves) console.log(`  ${plainSaves} popup(s) came from the plain Ctrl+C fallback after Ctrl+Alt+C copied nothing`)
 for (const [cause, n] of [...causes].sort((a, b) => b[1] - a[1])) console.log(`  ${n}× ${cause}`)
 if (orphans.length) console.log(`  (${orphans.length} price check(s) with no matching key-down in the log)`)
 

@@ -41,8 +41,10 @@ const C_HOLD_MS = 100
 let ctrlDownAt: number | null = null
 
 /**
- * Synthesize Ctrl+Alt+C into the focused window (PoE2's "advanced copy" —
- * includes mod tiers and roll ranges).
+ * Synthesize a copy into the focused window: Ctrl+Alt+C (PoE2's "advanced
+ * copy" — includes mod tiers and roll ranges) or, with `advanced` false, a
+ * plain Ctrl+C (the basic copy: bare mod lines, which the parser and the
+ * mod-pool tier reconstruction already handle — it's what a chat link gives).
  *
  * The hotkey is Ctrl+D, so Ctrl is already physically held. We must NOT
  * press/release a modifier the user is holding: a synthetic Ctrl up landing
@@ -70,10 +72,10 @@ export interface CopyDiag {
   ms: number
 }
 
-export async function sendCopyAdvanced(): Promise<CopyDiag> {
+export async function sendCopy(advanced: boolean): Promise<CopyDiag> {
   const started = Date.now()
   const ctrlLeadMs = ctrlDownAt === null ? null : started - ctrlDownAt
-  const supply = [VK_CONTROL, VK_MENU].filter((vk) => !isDown(vk))
+  const supply = (advanced ? [VK_CONTROL, VK_MENU] : [VK_CONTROL]).filter((vk) => !isDown(vk))
   for (const vk of supply) {
     keyDown(vk)
     await sleep(MOD_LEAD_MS)

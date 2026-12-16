@@ -29,9 +29,9 @@ function rowPrice(quote: UniqueQuote, orb: (u: Unit, cls: string) => React.JSX.E
   // Lead with the largest denomination that reads as a whole-ish number.
   const lead = leadPrice(denom)
   const primary: Unit = lead.unit
-  // The most informative alternate: chaos when leading in ex, else ex — left
-  // out when poe2scout has no rate for it (never a "0 chaos").
-  const altUnit: Unit = primary === 'divine' ? 'exalted' : 'chaos'
+  // The most informative alternate: chaos beside div or ex, div beside chaos —
+  // left out when poe2scout has no rate for it (never a "0 chaos").
+  const altUnit: Unit = primary === 'chaos' ? 'divine' : 'chaos'
   const alt = knownPrices(denom).find((p) => p.unit === altUnit)
   return (
     <span className={styles.price}>

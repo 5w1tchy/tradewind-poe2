@@ -48,12 +48,25 @@ describe('leadPrice', () => {
     const lead = leadPrice(toDenominations(22570, RATES))
     expect(lead.unit).toBe('divine')
     expect(lead.amount).toBeCloseTo(112.04, 1)
-    expect(leadPrice(toDenominations(150, RATES))).toEqual({ unit: 'exalted', amount: 150 })
   })
 
-  it('falls back to exalted when the divine rate is unknown', () => {
-    const d = toDenominations(22570, { divine: 0, chaos: 19.56 })
-    expect(leadPrice(d)).toEqual({ unit: 'exalted', amount: 22570 })
+  it('leads with chaos from one chaos up to one divine, exalted below that', () => {
+    const lead = leadPrice(toDenominations(150, RATES))
+    expect(lead.unit).toBe('chaos')
+    expect(lead.amount).toBeCloseTo(7.67, 1)
+    expect(leadPrice(toDenominations(10, RATES))).toEqual({ unit: 'exalted', amount: 10 })
+  })
+
+  it('skips a missing chaos rate', () => {
+    expect(leadPrice(toDenominations(150, { divine: 201.44, chaos: 0 }))).toEqual({ unit: 'exalted', amount: 150 })
+  })
+
+  it('falls back to chaos, then exalted, when rates are unknown', () => {
+    expect(leadPrice(toDenominations(22570, { divine: 0, chaos: 19.56 })).unit).toBe('chaos')
+    expect(leadPrice(toDenominations(22570, { divine: 0, chaos: 0 }))).toEqual({
+      unit: 'exalted',
+      amount: 22570
+    })
   })
 })
 

@@ -14,14 +14,13 @@ import { cachedFetchJson } from './dataCache'
 import { createOverlayWindow } from './overlay'
 import { GameWindowTracker, type GameState } from './gameWindow'
 import { InputManager } from './input'
-import { grabItemText, watchStrayItemCopies } from './itemGrab'
+import { grabItemText, watchStrayItemCopies, type CopyDiags } from './itemGrab'
 import { logPress, pressLogPath } from './pressLog'
 import { sendChatCommand } from './chatCommand'
 import { TradeApiClient } from './tradeApi'
 import { RatesProvider } from './rates'
 import { estimatePrice, type RateTable } from '../core/pricing'
 import type { SearchOutcome, TradeListing } from '../core/trade/types'
-import { ScoutAnchorProvider } from './scoutAnchor'
 import { ExchangeSnapshotProvider } from './exchangeSnapshot'
 import {
   checkForUpdatesManually,
@@ -46,6 +45,10 @@ if (!app.requestSingleInstanceLock()) {
 // everyone is smooth across machines and sidesteps that whole fallback class.
 // Must be called before the app is ready.
 app.disableHardwareAcceleration()
+
+// Longest a price check waits on the poe2scout quote before showing the popup
+// without it (a fresh snapshot answers from disk in a few ms).
+const QUOTE_HOT_PATH_MS = 2_000
 
 interface LeaguesPayload {
   result: Array<{ id: string; realm: string; text: string }>
@@ -160,9 +163,8 @@ app.whenReady().then(() => {
   const input = new InputManager()
   const tracker = new GameWindowTracker(config.gameWindowTitle, devAnyWindow)
   const tradeClient = new TradeApiClient()
-  const rates = new RatesProvider(tradeClient)
-  const scout = new ScoutAnchorProvider()
   const exchange = new ExchangeSnapshotProvider()
+  const rates = new RatesProvider(tradeClient, (l) => exchange.rates(l))
 
   // Stats DB loads in the background; price checks just show raw text until ready.
   let statsDb: StatsDb | null = null
@@ -374,7 +376,20 @@ app.whenReady().then(() => {
   // a failed price check is silent on screen by design, so this is the only
   // trail when a press "doesn't work".
   // Who held keyboard focus at press time: the copy keys go to that window.
-  const pressContext = (): Record<string, unknown> => ({ fg: tracker.foreground() })
+  // Where the cursor sat in the game window, as fractions of its size — enough
+  // to tell the inventory (right) from the stash (left), chat (bottom-left) or
+  // a label on the ground (middle) when one kind of hover keeps missing.
+  const cursorInGame = (): [number, number] | null => {
+    const { x, y, width, height } = overlayBounds
+    if (!width || !height) return null
+    const cur = screen.getCursorScreenPoint()
+    const frac = (v: number): number => Math.round(v * 100) / 100
+    return [frac((cur.x - x) / width), frac((cur.y - y) / height)]
+  }
+  const pressContext = (): Record<string, unknown> => ({
+    fg: tracker.foreground(),
+    cursor: cursorInGame()
+  })
   const priceCheck = async (
     src: 'native' | 'shortcut' | 'uiohook',
     fromQueue = false
@@ -400,13 +415,14 @@ app.whenReady().then(() => {
     if (fromQueue) rec['fromQueue'] = true
     // The copy's keys are still being released when the item lands; the check
     // stays busy until they're up, but the popup doesn't wait for them.
-    let keys: Promise<unknown> | null = null
+    let keys: Promise<CopyDiags> | null = null
     let sentAt = Infinity
     try {
       const grab = await grabItemText()
       keys = grab.copy
       rec['copyMs'] = grab.copyMs
       rec['clipboard'] = grab.clipboardAtEnd
+      if (grab.via) rec['via'] = grab.via
       const text = grab.text
       // Nothing under the cursor — stay invisible. Most such presses are
       // accidental (Ctrl+D mid-run); the press log records them instead.
@@ -436,9 +452,14 @@ app.whenReady().then(() => {
       // Exchange items (currency/fragments/runes/essences/lineage gems/…) get an
       // aggregate snapshot price instead of a live search — resolved here so the
       // popup shows it instantly. A miss/failure leaves it null and the renderer
-      // falls back to the live exchange path.
+      // falls back to the live exchange path. Capped well under the snapshot's
+      // own timeout: this holds the popup (and the hotkey), and a slow poe2scout
+      // must not do that. The fetch carries on and serves the next check.
       const currency = prepared?.exchangeId
-        ? await exchange.quote(league, prepared.exchangeId).catch(() => null)
+        ? await Promise.race([
+            exchange.quote(league, prepared.exchangeId).catch(() => null),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), QUOTE_HOT_PATH_MS))
+          ])
         : null
       const cursor = screen.getCursorScreenPoint()
       overlay.webContents.send('tw:item', {
@@ -461,7 +482,11 @@ app.whenReady().then(() => {
       // on onCursorMove drives interactivity and auto-hide.
     } finally {
       rec['totalMs'] = Date.now() - busySince
-      if (keys) rec['copy'] = await keys.catch(() => null)
+      if (keys) {
+        const diags = await keys.catch(() => null)
+        rec['copy'] = diags?.advanced ?? null
+        if (diags?.plain) rec['plainCopy'] = diags.plain
+      }
       logPress(rec)
       busy = false
       const next = queued
@@ -646,7 +671,7 @@ app.whenReady().then(() => {
     // Stackables key by their text, uniques by their given name.
     const anchor =
       prepared.exchangeId || prepared.name
-        ? (await scout.get(league)).get(prepared.displayName)
+        ? (await exchange.anchors(league)).get(prepared.displayName)
         : undefined
     const outcome = prepared.exchangeId
       ? await exchangeWithEstimate(prepared.exchangeId, rateTable, anchor)
