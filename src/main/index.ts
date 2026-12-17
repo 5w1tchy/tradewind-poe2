@@ -2,6 +2,7 @@ import { app, globalShortcut, ipcMain, screen, shell } from 'electron'
 import { craftedSlots, type CraftedSlots } from '../core/craft/craftedSlots'
 import { itemMods as collectItemMods, type ItemMod } from '../core/craft/conflict'
 import { parseItem } from '../core/parser/parse'
+import type { ParsedItem } from '../core/parser/types'
 import { buildSearchBody, prepareQuery } from '../core/query'
 import type { PreparedQuery } from '../core/query/types'
 import { StatsDb } from '../core/stats-db/statsDb'
@@ -390,6 +391,18 @@ app.whenReady().then(() => {
     fg: tracker.foreground(),
     cursor: cursorInGame()
   })
+  // GGG's 1.0 static data lists no lineage support gems, so a support gem it
+  // doesn't know asks poe2scout for its exchange id (lineageGemId). Capped like
+  // the quote below: a slow poe2scout must not hold the popup. When the id
+  // comes back the snapshot is already loaded, so the quote is instant.
+  const exchangeIdsFor = async (item: ParsedItem): Promise<Record<string, string>> => {
+    if (item.itemClass !== 'Support Gems' || exchangeIds[item.baseType]) return exchangeIds
+    const id = await Promise.race([
+      exchange.lineageGemId(league, item.baseType),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), QUOTE_HOT_PATH_MS))
+    ])
+    return id ? { ...exchangeIds, [item.baseType]: id } : exchangeIds
+  }
   const priceCheck = async (
     src: 'native' | 'shortcut' | 'uiohook',
     fromQueue = false
@@ -441,7 +454,7 @@ app.whenReady().then(() => {
           itemModsInfo = collectItemMods(parsed, parsed.baseType)
           prepared = prepareQuery(parsed, statsDb, {
             spread: config.spread,
-            exchangeIds,
+            exchangeIds: await exchangeIdsFor(parsed),
             baseTypes,
             buyoutOption: config.buyoutCurrency
           })

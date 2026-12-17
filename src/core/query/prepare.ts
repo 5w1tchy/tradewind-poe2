@@ -914,13 +914,15 @@ export function prepareQuery(
     prepared.flags = [
       { key: 'corrupted', label: 'Corrupted', state: item.corrupted ? 'yes' : 'no' }
     ]
-    // A *cuttable* support gem (issue #58): the lineage supports trade on the
-    // currency exchange and already returned above via their exchangeId, so any
-    // support reaching here is one you'd obtain by cutting an uncut. Surface the
-    // Uncut Support Gem prices (levels 1–5; we have no per-support required-tier
-    // data, so show them all) as a banner. The renderer arms — does not auto-fire
-    // — the live finished-gem search for these.
-    if (item.itemClass === 'Support Gems') {
+    // A *cuttable* support gem (issue #58): surface the Uncut Support Gem prices
+    // (levels 1–5; we have no per-support required-tier data, so show them all)
+    // as a banner. The renderer arms — does not auto-fire — the live
+    // finished-gem search for these. A lineage support usually returned above
+    // via its exchangeId, but can reach here without one (GGG's 1.0 static data
+    // lists none, and the poe2scout fallback can miss). It can't be cut from an
+    // uncut, so it gets no ladder: 1-5 ex on a gem worth divines is a wrong price.
+    const lineage = item.properties[0]?.raw.split(', ').includes('Lineage') ?? false
+    if (item.itemClass === 'Support Gems' && !lineage) {
       prepared.uncutSupportLevels = UNCUT_SUPPORT_LEVELS
     }
     return prepared
