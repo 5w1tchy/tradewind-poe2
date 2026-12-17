@@ -3,6 +3,25 @@
 All notable user-facing changes to Tradewind. Newest first. The top entry of
 each release is reused verbatim as that release's GitHub Release notes.
 
+## v0.3.5
+
+### 💎 Lineage support gems show their real price
+Since 1.0, a lineage support gem like Vorana's Siege showed the Uncut Support
+Gem prices (about 1-6 ex) instead of its own. The trade site's currency list no
+longer includes lineage gems, so Tradewind took them for ordinary supports you
+cut yourself. Their price and chart now come from poe2scout, so Vorana's Siege
+reads about 17 div. A lineage gem with no poe2scout price gets a normal trade
+search instead, and never the uncut prices. (#115)
+
+### 🔧 Fixes
+- **Prospero's Coin**: "% increased Spirit" now finds listings. The trade site
+  has two stats with that exact text, one for sceptres and one for everything
+  else, and Tradewind was searching the sceptre one. Sceptres still search
+  theirs. (#115)
+
+---
+**Full changelog:** https://github.com/5w1tchy/tradewind-poe2/compare/v0.3.4...v0.3.5
+
 ## v0.3.4
 
 ### 💬 Ctrl+D works on items linked in chat
