@@ -1,4 +1,5 @@
 export { prepareQuery } from './prepare'
 export { buildSearchBody } from './build'
 export { categoryForItemClass } from './categories'
+export { statLabelParts, type StatLabelParts } from './statLabel'
 export type * from './types'

@@ -12,6 +12,7 @@ import type {
   QuickMode,
   TriState
 } from '../../../core/query/types'
+import { statLabelParts } from '../../../core/query/statLabel'
 import type { SearchOutcome } from '../../../core/trade/types'
 import type { TradeListing } from '../../../core/trade/types'
 import type { ItemPayload } from '../../../shared/ipc'
@@ -114,6 +115,31 @@ function originTag(stat: PreparedStatFilter): React.JSX.Element | null {
     >
       {ORIGIN_LABEL[stat.origin]}
     </span>
+  )
+}
+
+const SCOPE_TITLE: Record<'Small' | 'Notable', string> = {
+  Small: "Small Passive Skills in Radius also grant … — every small passive in the jewel's radius gets this bonus",
+  Notable:
+    "Notable Passive Skills in Radius also grant … — every notable passive in the jewel's radius gets this bonus"
+}
+
+/** A stat's text. A Time-Lost jewel line's radius preamble becomes a Small /
+ *  Notable chip so the bonus itself fits the row; the full clipboard line shows
+ *  on hover for anything the row still cuts off. */
+function statText(stat: PreparedStatFilter): React.JSX.Element {
+  const { scope, text } = statLabelParts(stat.label)
+  return (
+    <>
+      {scope && (
+        <span className={`${styles.scope} ${styles['scope-' + scope.toLowerCase()]}`} title={SCOPE_TITLE[scope]}>
+          {scope}
+        </span>
+      )}
+      <span className={`${styles.stat} ${styles['source-' + stat.source] ?? ''}`} title={stat.label}>
+        {text}
+      </span>
+    </>
   )
 }
 
@@ -757,9 +783,7 @@ export default function PriceCheck({ payload }: { payload: ItemPayload }): React
         />
         {badge && <span className={`${styles.tier} ${badge.cls}`}>{badge.text}</span>}
         {originTag(stat)}
-        <span className={`${styles.stat} ${styles['source-' + stat.source] ?? ''}`}>
-          {stat.label}
-        </span>
+        {statText(stat)}
         {renderBounds(stat)}
       </label>
     )
@@ -789,9 +813,7 @@ export default function PriceCheck({ payload }: { payload: ItemPayload }): React
         <div className={styles['hybrid-lines']}>
           {lines.map((line) => (
             <div key={line.statId + line.label} className={styles['hybrid-line']}>
-              <span className={`${styles.stat} ${styles['source-' + line.source] ?? ''}`}>
-                {line.label}
-              </span>
+              {statText(line)}
               {line.foldedInto && (
                 <span
                   className={styles['folded-note']}
