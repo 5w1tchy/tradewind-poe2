@@ -3,6 +3,25 @@
 All notable user-facing changes to Tradewind. Newest first. The top entry of
 each release is reused verbatim as that release's GitHub Release notes.
 
+## v0.3.6
+
+### 💠 Time-Lost jewel mods are readable
+Every mod on a Time-Lost jewel starts with "Small Passive Skills in Radius also
+grant" or "Notable Passive Skills in Radius also grant". The row cut off just
+before the bonus, so every row looked the same. That opening now shows as a short
+**Small** or **Notable** tag in front of the bonus, so a row reads
+`[Small] 2% increased Damage with Daggers`. Long rows wrap onto a second line
+before they get cut off, and hovering a row shows its full text. (#117)
+
+### 🔧 Fixes
+- **Prospero's Coin**: "Recover 1% of maximum Mana on Kill" now finds listings.
+  The trade site has a jewel-only stat with the same text, and Tradewind was
+  searching that one. A mod with a 1-point roll also no longer drops out of the
+  search: its minimum used to round down to 0. (#118)
+
+---
+**Full changelog:** https://github.com/5w1tchy/tradewind-poe2/compare/v0.3.5...v0.3.6
+
 ## v0.3.5
 
 ### 💎 Lineage support gems show their real price
