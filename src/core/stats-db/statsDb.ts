@@ -1,6 +1,6 @@
 import type { ParsedStatLine } from '../parser/types'
 import { replaceNumericTokens, stripUnscalable, stripWordRange } from '../parser/statLine'
-import type { StatCandidate, StatsPayload } from './types'
+import { STAT_KINDS, type StatCandidate, type StatKind, type StatsPayload } from './types'
 
 /** Most lines have 1-3 numbers; cap literal-restore variant explosion. */
 const MAX_VARIANT_TOKENS = 6
@@ -111,6 +111,12 @@ function literalMinusKeys(rawLine: string): string[] {
  */
 const UNLABELED_LOCAL_STATS = new Set(['3984865854'])
 
+/** The item kind a trade text's trailing qualifier names: "(Jewel)" -> Jewel. */
+function kindOf(text: string): StatKind | null {
+  const qualifier = text.match(/ \(([A-Za-z ]+)\)$/)?.[1]
+  return STAT_KINDS.find((k) => k === qualifier) ?? null
+}
+
 export interface MatchOptions {
   /** Stat categories to rank first, in order (e.g. ['rune', 'explicit']). */
   preferCategories?: string[]
@@ -120,6 +126,13 @@ export interface MatchOptions {
    * local stat on weapons/armour and the global one everywhere else.
    */
   preferLocal?: boolean
+  /**
+   * The item's kind, for stats trade2 lists once per kind. A candidate scoped to
+   * this kind ranks first, an unscoped one next, one scoped to another kind
+   * last: Prospero's Coin's "Recover 1% of maximum Mana on Kill" is the plain
+   * stat, but its "(Jewel)" twin is listed first and found no coins.
+   */
+  itemKind?: StatKind | null
 }
 
 export class StatsDb {
@@ -135,6 +148,7 @@ export class StatsDb {
           local:
             / \(Local\)$/.test(entry.text) ||
             UNLABELED_LOCAL_STATS.has(entry.id.split('.stat_')[1] ?? ''),
+          kind: kindOf(entry.text),
           negated: false
         }
         this.index(normalizeStatText(entry.text), candidate)
@@ -202,10 +216,12 @@ export class StatsDb {
     if (!found) return []
 
     const wantLocal = options.preferLocal ?? false
+    const itemKind = options.itemKind ?? null
     const rank = (c: StatCandidate): number => {
       const i = prefer.indexOf(c.category)
       const categoryRank = i === -1 ? prefer.length : i
-      return categoryRank * 2 + (c.local === wantLocal ? 0 : 1)
+      const kindRank = c.kind === null ? 1 : c.kind === itemKind ? 0 : 2
+      return categoryRank * 6 + kindRank * 2 + (c.local === wantLocal ? 0 : 1)
     }
     return [...found].sort((a, b) => rank(a) - rank(b))
   }

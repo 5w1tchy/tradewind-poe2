@@ -116,6 +116,42 @@ describe('a "per X" stat trade words without its count', () => {
   })
 })
 
+const MANA_ON_KILL = 'Recover 1% of maximum Mana on Kill'
+
+function itemWith(itemClass: string, base: string, line: string): PreparedQuery {
+  return prepareQuery(
+    parseItem(
+      `Item Class: ${itemClass}\nRarity: Rare\nGrim Token\n${base}\n--------\nItem Level: 80\n--------\n${line}`
+    ),
+    db
+  )
+}
+
+describe('a 1-point roll', () => {
+  it('keeps its own value as the min instead of flooring to 0', () => {
+    // 90% of 1 floors to 0, a min that drops the roll from the search.
+    const row = itemWith('Coin', "Prospero's Coin", MANA_ON_KILL).stats.find((s) => s.label === MANA_ON_KILL)
+    expect(row).toMatchObject({ value: 1, smartMin: 1, min: 1 })
+  })
+
+  it('still loosens a roll big enough to have room below it', () => {
+    const row = itemWith('Rings', 'Ruby Ring', '+2 to Strength').stats.find((s) => s.label === '+2 to Strength')
+    expect(row).toMatchObject({ value: 2, min: 1 })
+  })
+})
+
+describe('a stat trade2 lists twice, once scoped "(Jewel)"', () => {
+  it("Prospero's Coin searches the unscoped stat", () => {
+    const q = itemWith('Coin', "Prospero's Coin", MANA_ON_KILL)
+    expect(q.stats.find((s) => s.label === MANA_ON_KILL)?.statId).toBe('explicit.stat_1030153674')
+  })
+
+  it('a jewel searches the "(Jewel)" stat', () => {
+    const q = itemWith('Jewels', 'Ruby', MANA_ON_KILL)
+    expect(q.stats.find((s) => s.label === MANA_ON_KILL)?.statId).toBe('explicit.stat_1604736568')
+  })
+})
+
 describe('chat-link affix/tier reconstruction', () => {
   // Badge a reconstructed stat the way the popup does: P#/S# (blank tier omitted).
   const badge = (q: PreparedQuery, match: string): string | undefined => {
