@@ -36,7 +36,7 @@ describe('a chance stat printed bare at 100%', () => {
     )
     expect(q.unmatched).toEqual([])
     expect(q.stats.find((s) => s.label === 'Inflict Bleeding on Hit')).toMatchObject({
-      statId: 'explicit.stat_2174054121',
+      statId: 'explicit.stat_1519615863',
       value: 100,
       min: 100
     })
@@ -562,7 +562,8 @@ describe('prepareQuery', () => {
         tier: 10
       })
       const crit = q.stats.find((s) => s.label.includes('Critical Hit Chance'))!
-      expect(crit).toMatchObject({ enabled: true, statId: 'explicit.stat_587431675' })
+      // A weapon's crit is the local stat; the global twin finds no weapons.
+      expect(crit).toMatchObject({ enabled: true, statId: 'explicit.stat_2375316951' })
       expect(crit.display).toBeFalsy()
 
       // eDPS 5 of 19 total (< 30%) stays off; pDPS carries the search.
@@ -573,7 +574,7 @@ describe('prepareQuery', () => {
 
       const body = buildSearchBody(q)
       expect(body.query.filters?.type_filters?.filters.category).toEqual({ option: 'weapon.onesword' })
-      expect(body.query.stats[0].filters.map((f) => hash(f.id))).toEqual(['stat_587431675'])
+      expect(body.query.stats[0].filters.map((f) => hash(f.id))).toEqual(['stat_2375316951'])
     })
 
     it('caster weapons (no attack DPS) and uniques are untouched', () => {
