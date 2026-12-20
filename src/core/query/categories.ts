@@ -1,3 +1,5 @@
+import type { StatKind } from '../stats-db/types'
+
 /**
  * Clipboard "Item Class:" -> trade2 category filter option.
  * Option ids verified against /api/trade2/data/filters (2026-06-10).
@@ -61,4 +63,22 @@ const CATEGORY_BY_ITEM_CLASS: Record<string, string> = {
 
 export function categoryForItemClass(itemClass: string): string | null {
   return CATEGORY_BY_ITEM_CLASS[itemClass] ?? null
+}
+
+/**
+ * The item kind trade2 names when it lists one stat text once per kind ("…
+ * (Jewel)", "… (Charm)"), or null for a class with no such twin (Prospero's
+ * Coin included).
+ */
+export function statKindForItemClass(itemClass: string): StatKind | null {
+  if (itemClass === 'Charms') return 'Charm'
+  const category = categoryForItemClass(itemClass)
+  if (category === 'jewel') return 'Jewel'
+  if (category === 'map.tablet') return 'Tablets'
+  const prefix = category?.split('.')[0]
+  if (prefix === 'flask') return 'Flask'
+  if (prefix === 'weapon') return 'Weapons'
+  if (prefix === 'armour') return 'Armour'
+  if (prefix === 'accessory') return 'Jewellery'
+  return null
 }

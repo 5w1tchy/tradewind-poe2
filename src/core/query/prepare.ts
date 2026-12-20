@@ -2,7 +2,7 @@ import type { ParsedItem, ParsedMod, ParsedStatLine, RollValue } from '../parser
 import type { StatsDb } from '../stats-db/statsDb'
 import { affixForStat, KNOWN_BASES, reconstructCandidates } from '../mod-pool/modPool'
 import { extractBaseType } from './baseType'
-import { categoryForItemClass } from './categories'
+import { categoryForItemClass, statKindForItemClass } from './categories'
 import { deriveEquipmentValues } from './derived'
 import type {
   EquipmentFilterKey,
@@ -172,11 +172,16 @@ function minWithSpread(value: number, spread: number): number {
  * Lower bound `spread` below the roll, kept to `decimals` of precision. Stat
  * rows and integer equipment props floor to whole numbers (decimals = 0); aps
  * and crit roll fractionally, so their filters keep a decimal or two.
+ *
+ * A positive roll never floors to 0: "Recover 1% of maximum Mana on Kill" at
+ * 90% floors to 0, a min that drops the roll from the search. A roll too small
+ * to loosen keeps its own value.
  */
 function minWithSpreadPrec(value: number, spread: number, decimals: number): number {
   const lo = value >= 0 ? value * (1 - spread) : value * (1 + spread)
   const f = 10 ** decimals
-  return Math.floor(lo * f) / f
+  const min = Math.floor(lo * f) / f
+  return value > 0 && min <= 0 ? value : min
 }
 
 interface LineContext {
@@ -428,11 +433,13 @@ function buildStatRows(
   const firstByKey = new Map<string, number>()
   const aggByKey = new Map<string, number>()
   const category = categoryForItemClass(item.itemClass)
+  const itemKind = statKindForItemClass(item.itemClass)
 
   for (const { line, source, prefer, enabled, affix, origin, tier, reconTierMin, group } of collectLines(item, statsEnabled, reconBase)) {
     const candidates = db.match(line, {
       preferCategories: prefer,
-      preferLocal: lineWantsLocal(category, line.template)
+      preferLocal: lineWantsLocal(category, line.template),
+      itemKind
     })
     const best = candidates[0]
     if (!best) {

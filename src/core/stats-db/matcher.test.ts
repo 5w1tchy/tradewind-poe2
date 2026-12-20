@@ -120,6 +120,19 @@ describe('targeted matches', () => {
     expect(db.match(line, { preferLocal: true })[0].id).toBe('explicit.stat_3984865854')
   })
 
+  it('a stat trade2 lists once per item kind ranks the item\'s own kind first', () => {
+    // "Recover #% of maximum Mana on Kill" and its "(Jewel)" twin: the jewel
+    // one is listed first, so unranked it won on Prospero's Coin and found none.
+    const mana = parseStatLine('Recover 1% of maximum Mana on Kill')
+    expect(db.match(mana)[0].id).toBe('explicit.stat_1030153674')
+    expect(db.match(mana, { itemKind: 'Jewellery' })[0].id).toBe('explicit.stat_1030153674')
+    expect(db.match(mana, { itemKind: 'Jewel' })[0].id).toBe('explicit.stat_1604736568')
+    // No unscoped twin: a charm and a flask each take their own.
+    const duration = parseStatLine('20% increased Duration')
+    expect(db.match(duration, { itemKind: 'Charm' })[0].id).toBe('explicit.stat_2541588185')
+    expect(db.match(duration, { itemKind: 'Flask' })[0].id).toBe('explicit.stat_1256719186')
+  })
+
   it("Prospero's Coin: Intimidate on kill at 100% (stat added in 1.0)", () => {
     const coinDb = new StatsDb({
       result: [

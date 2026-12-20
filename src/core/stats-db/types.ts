@@ -18,6 +18,14 @@ export interface TradeStatEntry {
   type: string
 }
 
+/**
+ * Item kinds trade2 names in a trailing qualifier when it lists one stat text
+ * once per kind: "Recover #% of maximum Mana on Kill" beside its "(Jewel)" twin,
+ * "#% increased Duration (Charm)" beside "(Flask)".
+ */
+export const STAT_KINDS = ['Jewel', 'Charm', 'Flask', 'Tablets', 'Weapons', 'Armour', 'Jewellery'] as const
+export type StatKind = (typeof STAT_KINDS)[number]
+
 /** A possible trade stat for a parsed mod line, ordered by context preference. */
 export interface StatCandidate {
   id: string
@@ -26,6 +34,9 @@ export interface StatCandidate {
   text: string
   /** Trade text carried a "(Local)" qualifier — the weapon/armour-scoped stat. */
   local: boolean
+  /** The item kind a trailing qualifier scopes the trade text to ("(Jewel)",
+   *  "(Charm)", …), or null for an unscoped stat. */
+  kind: StatKind | null
   /**
    * Matched via an increased<->reduced swap or a literal "-#" in the trade
    * text — roll values must be negated in queries.
