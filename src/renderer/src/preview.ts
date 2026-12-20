@@ -537,6 +537,53 @@ if (params.has('weapon')) {
   })
 }
 
+// ?jewel swaps in a rare Time-Lost jewel: its "Small/Notable Passive Skills in
+// Radius also grant …" lines render as a scope chip + the bonus, and the
+// "— Unscalable Value" marker is dropped from the radius hybrid.
+if (params.has('jewel')) {
+  const row = (
+    label: string,
+    affix: 'prefix' | 'suffix' | null,
+    value: number | null,
+    extra: Partial<PreparedStatFilter> = {}
+  ): PreparedStatFilter => {
+    const min = value === null ? null : Math.floor(value >= 0 ? value * 0.9 : value * 1.1)
+    return {
+      statId: 'explicit.' + label,
+      label,
+      source: 'explicit',
+      affix,
+      tier: affix ? 1 : null,
+      value,
+      tierMin: null,
+      smartMin: min,
+      quickMode: 'smart',
+      min,
+      max: null,
+      enabled: true,
+      ...extra
+    }
+  }
+  const hybrid = { group: 1, display: true, enabled: false }
+  Object.assign(SAMPLE_QUERY, {
+    itemClass: 'Jewels',
+    displayName: 'Carrion Glisten',
+    categoryFilter: { value: 'jewel', label: 'Jewels', enabled: false },
+    baseTypeFilter: { value: 'Time-Lost Sapphire', enabled: true },
+    equipment: [],
+    stats: [
+      row('Upgrades Radius to Large — Unscalable Value', 'prefix', null, hybrid),
+      row('25% reduced Effect of Small Passive Skills in Radius — Unscalable Value', 'prefix', -25, hybrid),
+      row('Small Passive Skills in Radius also grant 3(2-3)% increased maximum Energy Shield', 'prefix', 3, { group: 2 }),
+      row('Notable Passive Skills in Radius also grant Minions have 1(1-2)% increased Attack and Cast Speed', 'suffix', 1, { group: 3 }),
+      row('Notable Passive Skills in Radius also grant Recover 1% of maximum Mana on Kill', 'suffix', 1, { group: 4 }),
+      row('Upgrades Radius to Large — Unscalable Value', null, null),
+      row('25% reduced Effect of Small Passive Skills in Radius — Unscalable Value', null, -25)
+    ],
+    unmatched: []
+  })
+}
+
 const isCurrency = params.get('view') === 'currency'
 
 // ?used=2&cap=2 exercises the essence crafted-mod cap (issue #24) on the Craft
