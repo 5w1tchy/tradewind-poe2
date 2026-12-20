@@ -104,12 +104,17 @@ function literalMinusKeys(rawLine: string): string[] {
 
 /**
  * Local stats whose trade text carries no "(Local)" label, by stat number (the
- * same under explicit/enchant/rune/…). trade2 lists two "#% increased Spirit":
- * 3984865854 is local_spirit_+% (sceptres only — and the one enchant lists, as
- * the corruption mod is local), 1416406066 the character's spirit_+%. Unlabeled,
- * the first listed won everywhere, so Prospero's Coin's Spirit found nothing.
+ * same under explicit/enchant/rune/…). Unlabeled, the first listed twin won
+ * everywhere:
+ *  - "#% increased Spirit": 3984865854 is local_spirit_+% (sceptres only — and
+ *    the one enchant lists, as the corruption mod is local), 1416406066 the
+ *    character's spirit_+%. Prospero's Coin's Spirit found nothing.
+ *  - "#% increased Critical Hit Chance": 2375316951 is a weapon's local crit
+ *    suffix (the only one `crafted` lists — the essence mod is Martial Weapons
+ *    only), 587431675 the global one on helmets, amulets and jewels. A weapon's
+ *    crit row searched the global stat and found nothing.
  */
-const UNLABELED_LOCAL_STATS = new Set(['3984865854'])
+const UNLABELED_LOCAL_STATS = new Set(['3984865854', '2375316951'])
 
 /** The item kind a trade text's trailing qualifier names: "(Jewel)" -> Jewel. */
 function kindOf(text: string): StatKind | null {

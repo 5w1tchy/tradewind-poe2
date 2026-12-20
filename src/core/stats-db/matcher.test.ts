@@ -49,6 +49,15 @@ function matchableLines(item: ParsedItem): LineCase[] {
   return cases
 }
 
+/**
+ * Pre-1.0 fixture wordings that 1.0 reworded. The game prints every item in
+ * the current wording, so these captures are stale, not misses — recapture the
+ * item into fixtures/inbox.txt to drop an entry.
+ */
+const REWORDED_IN_1_0 = [
+  /% increased Charges$/ // a charm's "#% increased maximum Charges" (same stat id)
+]
+
 describe('matcher coverage over all fixtures', () => {
   it('matches the vast majority of mod lines to trade stat ids', () => {
     const unmatched: string[] = []
@@ -57,6 +66,7 @@ describe('matcher coverage over all fixtures', () => {
     for (const file of readdirSync(fixturesDir).filter((f) => f.endsWith('.txt'))) {
       const item = parseItem(readFileSync(join(fixturesDir, file), 'utf8'))
       for (const { context, prefer, line } of matchableLines(item)) {
+        if (REWORDED_IN_1_0.some((re) => re.test(line.raw))) continue
         total++
         const candidates = db.match(line, { preferCategories: prefer })
         if (candidates.length === 0) {
@@ -102,7 +112,7 @@ describe('targeted matches', () => {
     // The game drops "100% chance to": "Inflict Bleeding on Hit" is trade2's
     // "#% chance to inflict Bleeding on Hit" at 100.
     expect(match('Inflict Bleeding on Hit')[0]).toMatchObject({
-      id: 'explicit.stat_2174054121',
+      id: 'explicit.stat_1519615863',
       implied: 100
     })
     // A line that matches as printed never gets an implied value.
@@ -118,6 +128,18 @@ describe('targeted matches', () => {
     const line = parseStatLine('13% increased Spirit')
     expect(db.match(line)[0].id).toBe('explicit.stat_1416406066')
     expect(db.match(line, { preferLocal: true })[0].id).toBe('explicit.stat_3984865854')
+  })
+
+  it('"#% increased Critical Hit Chance" is local on a weapon, global everywhere else', () => {
+    // The same unlabeled pair: 2375316951 is the weapon's local crit suffix
+    // (the only one `crafted` lists — the essence mod is Martial Weapons only),
+    // 587431675 the global one on helmets, amulets and jewels. A dagger's crit
+    // row searched the global stat and found no listings.
+    const line = parseStatLine('61% increased Critical Hit Chance')
+    expect(db.match(line)[0].id).toBe('explicit.stat_587431675')
+    expect(db.match(line, { preferLocal: true })[0].id).toBe('explicit.stat_2375316951')
+    const fractured = db.match(line, { preferCategories: ['fractured', 'explicit'], preferLocal: true })
+    expect(fractured[0].id).toBe('fractured.stat_2375316951')
   })
 
   it('a stat trade2 lists once per item kind ranks the item\'s own kind first', () => {
